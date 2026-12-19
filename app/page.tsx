@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, CalendarDays, Home, Leaf, Sprout } from "lucide-react"
 
+import { WhyBuyDirect } from "@/components/home/why-buy-direct"
 import { Reveal } from "@/components/motion/reveal"
 import { Button } from "@/components/ui/button"
 
@@ -166,6 +167,8 @@ export default function Page() {
           })}
         </div>
       </section>
+
+      <WhyBuyDirect />
     </>
   )
 }

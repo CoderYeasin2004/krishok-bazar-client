@@ -1,0 +1,480 @@
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import {
+  Home,
+  Info,
+  Leaf,
+  LogIn,
+  Menu,
+  Moon,
+  Sparkles,
+  Sun,
+  UserPlus,
+  X,
+  type LucideIcon,
+} from "lucide-react"
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  type Variants,
+} from "motion/react"
+import { useTheme } from "next-themes"
+
+import { BrandLogo } from "@/components/brand/logo"
+import { Button } from "@/components/ui/button"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { cn } from "@/lib/utils"
+
+const MotionLink = motion.create(Link)
+
+const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
+
+const interactiveTransition = {
+  type: "spring",
+  stiffness: 420,
+  damping: 32,
+  mass: 0.6,
+} as const
+
+const indicatorTransition = {
+  type: "spring",
+  stiffness: 380,
+  damping: 32,
+  mass: 0.7,
+} as const
+
+const navbarVariants: Variants = {
+  hidden: { opacity: 0, y: -12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: easeOut },
+  },
+}
+
+const themeIconVariants: Variants = {
+  enter: (direction: number) => ({
+    opacity: 0,
+    rotate: direction * 90,
+    scale: 0.6,
+  }),
+  center: {
+    opacity: 1,
+    rotate: 0,
+    scale: 1,
+    transition: { duration: 0.22, ease: easeOut },
+  },
+  exit: (direction: number) => ({
+    opacity: 0,
+    rotate: direction * -90,
+    scale: 0.6,
+    transition: { duration: 0.16, ease: "easeIn" },
+  }),
+}
+
+type NavItem = {
+  label: string
+  href: string
+  icon: LucideIcon
+  desktopIcon?: LucideIcon
+}
+
+const navItems: NavItem[] = [
+  { label: "Home", href: "/", icon: Home },
+  {
+    label: "Harvest Batches",
+    href: "/harvest-batches",
+    icon: Leaf,
+    desktopIcon: Leaf,
+  },
+  {
+    label: "AI Assistant",
+    href: "/ai-assistant",
+    icon: Sparkles,
+    desktopIcon: Sparkles,
+  },
+  { label: "About", href: "/about", icon: Info, desktopIcon: Info },
+]
+
+function isActivePath(pathname: string, href: string) {
+  if (href === "/") {
+    return pathname === "/"
+  }
+
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+function DesktopNav({ pathname }: { pathname: string }) {
+  const indicatorId = React.useId()
+
+  return (
+    <nav aria-label="Primary" className="hidden lg:block">
+      <ul className="flex items-center gap-0.5">
+        {navItems.map((item) => {
+          const isActive = isActivePath(pathname, item.href)
+          const Icon = item.desktopIcon
+
+          return (
+            <li key={item.href}>
+              <MotionLink
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                transition={interactiveTransition}
+                className={cn(
+                  "group inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/30",
+                  isActive
+                    ? "text-primary"
+                    : "text-foreground/75 hover:bg-muted/70 hover:text-foreground"
+                )}
+              >
+                {Icon ? (
+                  <Icon
+                    className={cn(
+                      "size-4 transition-colors",
+                      isActive
+                        ? "text-primary"
+                        : "text-foreground/60 group-hover:text-foreground"
+                    )}
+                    aria-hidden="true"
+                  />
+                ) : null}
+                <span className="relative">
+                  {item.label}
+                  {isActive ? (
+                    <motion.span
+                      aria-hidden="true"
+                      layoutId={indicatorId}
+                      transition={indicatorTransition}
+                      className="absolute -bottom-1 left-0 h-0.5 w-full rounded-full bg-primary"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-1 left-0 h-0.5 w-full origin-center scale-x-0 rounded-full bg-primary transition-transform duration-200 ease-out group-hover:scale-x-50"
+                    />
+                  )}
+                </span>
+              </MotionLink>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
+
+function ThemeToggle({ className }: { className?: string }) {
+  const { resolvedTheme, setTheme } = useTheme()
+  const isDark = resolvedTheme === "dark"
+  const iconDirection = isDark ? 1 : -1
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon-lg"
+      aria-label="Toggle color theme"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      render={
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          transition={interactiveTransition}
+        />
+      }
+      className={cn(
+        "relative rounded-full bg-secondary text-foreground/75 transition-colors duration-200 hover:bg-accent hover:text-primary dark:bg-secondary dark:hover:bg-accent",
+        className
+      )}
+    >
+      <AnimatePresence
+        initial={false}
+        mode="sync"
+        custom={iconDirection}
+      >
+        {isDark ? (
+          <motion.span
+            key="moon"
+            custom={iconDirection}
+            variants={themeIconVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            aria-hidden="true"
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            <Moon className="size-[1.1rem]" />
+          </motion.span>
+        ) : (
+          <motion.span
+            key="sun"
+            custom={iconDirection}
+            variants={themeIconVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            aria-hidden="true"
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            <Sun className="size-[1.1rem]" />
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </Button>
+  )
+}
+
+type AuthActionsProps = {
+  className?: string
+  stacked?: boolean
+  onNavigate?: () => void
+}
+
+function AuthActions({
+  className,
+  stacked = false,
+  onNavigate,
+}: AuthActionsProps) {
+  return (
+    <div className={cn("flex items-center gap-1.5", className)}>
+      <Button
+        variant="outline"
+        render={
+          <MotionLink
+            href="/login"
+            onClick={onNavigate}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            transition={interactiveTransition}
+          />
+        }
+        className={cn(
+          "h-10 rounded-full border-primary/30 bg-transparent px-4 text-sm font-medium text-primary shadow-none transition-colors duration-200 hover:border-primary/50 hover:bg-accent hover:text-primary dark:border-primary/35 dark:bg-transparent dark:hover:bg-accent",
+          stacked &&
+            "h-11 w-full border-border bg-card text-foreground hover:bg-accent hover:text-primary dark:border-border dark:bg-card"
+        )}
+      >
+        <LogIn className="size-4" aria-hidden="true" />
+        Login
+      </Button>
+      <Button
+        render={
+          <MotionLink
+            href="/register"
+            onClick={onNavigate}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            transition={interactiveTransition}
+          />
+        }
+        className={cn(
+          "h-10 rounded-full px-5 text-sm font-medium shadow-sm shadow-primary/20 transition-colors duration-200 hover:bg-primary/90",
+          stacked && "h-11 w-full"
+        )}
+      >
+        <UserPlus className="size-4" aria-hidden="true" />
+        Register
+      </Button>
+    </div>
+  )
+}
+
+function MobileNav({ pathname }: { pathname: string }) {
+  const [open, setOpen] = React.useState(false)
+  const activeIndicatorId = React.useId()
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            render={
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                transition={interactiveTransition}
+              />
+            }
+            className="rounded-full text-foreground transition-colors duration-200 hover:bg-secondary lg:hidden"
+            aria-label="Open navigation menu"
+          />
+        }
+      >
+        <Menu className="size-5" aria-hidden="true" />
+      </SheetTrigger>
+
+      <SheetContent
+        open={open}
+        side="right"
+        showCloseButton={false}
+        className="gap-0 border-border/70 bg-background p-0 data-[side=right]:w-[88%] sm:data-[side=right]:w-full sm:data-[side=right]:max-w-sm"
+      >
+        <SheetHeader className="flex-row items-center justify-between gap-4 border-b border-border/70 px-5 py-4">
+          <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+          <SheetDescription className="sr-only">
+            Browse Krishok Bazar pages and access your account.
+          </SheetDescription>
+          <BrandLogo size="sm" onClick={() => setOpen(false)} />
+          <SheetClose
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                render={
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    transition={interactiveTransition}
+                  />
+                }
+                className="rounded-full text-muted-foreground transition-colors duration-200 hover:bg-secondary hover:text-foreground"
+                aria-label="Close navigation menu"
+              />
+            }
+          >
+            <X className="size-5" aria-hidden="true" />
+          </SheetClose>
+        </SheetHeader>
+
+        <div className="flex flex-1 flex-col overflow-y-auto">
+          <nav aria-label="Mobile primary" className="px-3 py-5">
+            <ul className="flex flex-col gap-1">
+              {navItems.map((item) => {
+                const isActive = isActivePath(pathname, item.href)
+                const Icon = item.icon
+
+                return (
+                  <li key={item.href}>
+                    <MotionLink
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={isActive ? "page" : undefined}
+                      whileHover={{ scale: 1.01 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={interactiveTransition}
+                      className={cn(
+                        "group relative flex items-center gap-3 rounded-2xl px-3 py-3 text-[0.9375rem] font-medium transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/30",
+                        isActive
+                          ? "text-primary"
+                          : "text-foreground/80 hover:bg-muted hover:text-foreground"
+                      )}
+                    >
+                      {isActive ? (
+                        <motion.span
+                          aria-hidden="true"
+                          layoutId={activeIndicatorId}
+                          transition={indicatorTransition}
+                          className="absolute inset-0 rounded-2xl bg-accent"
+                        />
+                      ) : null}
+                      <span
+                        className={cn(
+                          "relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full transition-colors duration-200",
+                          isActive
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted text-muted-foreground group-hover:bg-background group-hover:text-primary"
+                        )}
+                      >
+                        <Icon className="size-[1.125rem]" aria-hidden="true" />
+                      </span>
+                      <span className="relative z-10">{item.label}</span>
+                      {isActive ? (
+                        <span className="relative z-10 ml-auto flex items-center gap-1.5 text-xs font-medium text-primary/70">
+                          <span
+                            className="size-1.5 rounded-full bg-primary"
+                            aria-hidden="true"
+                          />
+                          Current
+                        </span>
+                      ) : null}
+                    </MotionLink>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+
+          <div className="mt-auto border-t border-border/70 bg-muted/40 px-5 py-5">
+            <p className="mb-3 text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
+              Account
+            </p>
+            <AuthActions
+              stacked
+              className="flex-col items-stretch gap-2 [&>*]:w-full"
+              onNavigate={() => setOpen(false)}
+            />
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+function Navbar() {
+  const pathname = usePathname()
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <motion.header
+        className="sticky top-0 isolate z-50"
+        variants={navbarVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+        >
+          <div className="absolute inset-0 bg-linear-to-b from-accent via-background to-secondary dark:from-background dark:via-card dark:to-secondary" />
+          <div className="absolute -top-20 -left-12 h-48 w-64 -rotate-[28deg] rounded-tl-full rounded-br-full bg-chart-2/25 blur-2xl dark:bg-primary/10" />
+          <div className="absolute -top-16 left-24 h-36 w-44 rotate-[32deg] rounded-tr-full rounded-bl-full bg-primary/10 blur-2xl dark:bg-chart-2/10" />
+          <div className="absolute -top-24 -right-10 h-52 w-64 rotate-[22deg] rounded-tr-full rounded-bl-full bg-primary/15 blur-2xl dark:bg-primary/10" />
+          <div className="absolute -bottom-28 left-1/2 h-40 w-[130%] -translate-x-1/2 rounded-[100%] bg-chart-2/20 blur-3xl dark:bg-primary/10" />
+          <div className="absolute -bottom-24 right-0 h-36 w-[70%] rounded-[100%] bg-primary/10 blur-3xl dark:bg-chart-2/10" />
+          <div className="absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-background to-transparent" />
+        </div>
+
+        <div className="mx-auto w-full max-w-[86rem] px-3 py-3 sm:px-5 sm:py-4 lg:px-6">
+          <div className="flex h-16 items-center gap-3 rounded-[1.75rem] border border-border/80 bg-card/95 px-3 shadow-lg shadow-primary/10 backdrop-blur-xl sm:h-[4.5rem] sm:gap-4 sm:rounded-[2rem] sm:px-5 lg:px-6 dark:border-primary/25">
+            <BrandLogo />
+
+            <span
+              aria-hidden="true"
+              className="hidden h-9 w-px shrink-0 bg-border lg:block dark:bg-primary/20"
+            />
+
+            <DesktopNav pathname={pathname} />
+
+            {/* Auth slot — swap AuthActions for a profile dropdown once a session is available. */}
+            <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+              <ThemeToggle />
+              <span
+                aria-hidden="true"
+                className="hidden h-8 w-px shrink-0 bg-border lg:block dark:bg-primary/20"
+              />
+              <AuthActions className="hidden lg:flex" />
+              <MobileNav pathname={pathname} />
+            </div>
+          </div>
+        </div>
+      </motion.header>
+    </MotionConfig>
+  )
+}
+
+export { Navbar }

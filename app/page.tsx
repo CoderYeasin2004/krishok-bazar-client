@@ -1,12 +1,31 @@
 import Link from "next/link"
-import { ArrowRight, Leaf, Sprout } from "lucide-react"
+import { ArrowRight, CalendarDays, Home, Leaf, Sprout } from "lucide-react"
 
+import { Reveal } from "@/components/motion/reveal"
 import { Button } from "@/components/ui/button"
 
 const steps = [
   "Choose a harvest batch",
   "Place your pre-order",
   "Receive it fresh at home",
+]
+
+const values = [
+  {
+    icon: CalendarDays,
+    title: "Reserved before harvest",
+    description: "Pick a harvest batch while it is still growing in the field.",
+  },
+  {
+    icon: Leaf,
+    title: "Direct from growers",
+    description: "Every basket is sourced straight from Bangladeshi farms.",
+  },
+  {
+    icon: Home,
+    title: "Fresh to your door",
+    description: "Delivered at peak freshness, from field to home.",
+  },
 ]
 
 export default function Page() {
@@ -115,6 +134,36 @@ export default function Page() {
               </ol>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section
+        id="how-it-works"
+        className="border-t border-border/70 bg-card/40"
+      >
+        <h2 className="sr-only">How Krishok Bazar works</h2>
+        <div className="mx-auto grid max-w-7xl gap-4 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:px-8">
+          {values.map((value, index) => {
+            const Icon = value.icon
+
+            return (
+              <Reveal key={value.title} delay={index * 100} className="h-full">
+                <div className="group flex h-full gap-4 rounded-2xl p-4 transition-colors duration-200 hover:bg-accent/50">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary transition-transform duration-200 ease-out motion-safe:group-hover:scale-105">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {value.title}
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      {value.description}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            )
+          })}
         </div>
       </section>
     </>

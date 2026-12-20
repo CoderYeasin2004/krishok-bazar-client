@@ -5,6 +5,7 @@ import { ArrowRight, Leaf } from "lucide-react"
 import { MotionConfig, motion, useReducedMotion, type Variants } from "motion/react"
 
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "@/components/language-provider"
 
 import { HeroLandscape } from "./illustrations/hero-landscape"
 
@@ -62,6 +63,7 @@ function LeafShape({ className }: { className?: string }) {
 
 function AboutHero() {
   const shouldReduceMotion = useReducedMotion()
+  const { t } = useTranslation()
 
   return (
     <MotionConfig reducedMotion="user">
@@ -134,7 +136,7 @@ function AboutHero() {
             <motion.div variants={itemVariants}>
               <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-[#e6f8dd] backdrop-blur-md">
                 <Leaf className="size-3.5 text-[#b7f0a4]" aria-hidden="true" />
-                Our Story
+                {t("about.hero.badge")}
               </p>
             </motion.div>
 
@@ -143,17 +145,18 @@ function AboutHero() {
               id="about-hero-heading"
               className="mt-5 text-balance text-4xl leading-[1.04] font-bold tracking-[-0.045em] text-[#f8faf3] sm:text-5xl lg:text-6xl xl:text-[4.2rem]"
             >
-              From Local Farms
+              {t("about.hero.titleLead")}
               <br />
-              <span className="text-[#b7f0a4]">to Your Home</span>
+              <span className="text-[#b7f0a4]">
+                {t("about.hero.titleAccent")}
+              </span>
             </motion.h1>
 
             <motion.p
               variants={itemVariants}
               className="mt-5 max-w-xl text-base leading-relaxed text-[#e4eddc]/90 sm:text-lg"
             >
-              Krishok Bazar bridges the gap between farmer groups and city buyers
-              with fresh, fair and reliable produce.
+              {t("about.hero.description")}
             </motion.p>
 
             <motion.div
@@ -165,7 +168,7 @@ function AboutHero() {
                 render={<Link href="/harvest-batches" />}
                 className="h-11 rounded-full bg-[#2f9e4f] px-6 text-sm font-semibold text-white shadow-lg shadow-black/25 transition-all duration-200 ease-out hover:bg-[#38b45c] motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]"
               >
-                Browse Harvests
+                {t("about.hero.browse")}
                 <ArrowRight
                   className="size-4 transition-transform duration-200 ease-out group-hover/button:translate-x-0.5"
                   aria-hidden="true"
@@ -177,7 +180,7 @@ function AboutHero() {
                 render={<Link href="/register" />}
                 className="h-11 rounded-full border-white/35 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-md transition-all duration-200 ease-out hover:border-white/60 hover:bg-white/20 hover:text-white motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98] dark:border-white/35 dark:bg-white/10 dark:hover:border-white/60 dark:hover:bg-white/20 dark:hover:text-white"
               >
-                Sell Your Harvest
+                {t("about.hero.sell")}
               </Button>
             </motion.div>
           </motion.div>

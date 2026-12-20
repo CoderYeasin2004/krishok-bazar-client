@@ -12,49 +12,36 @@ import {
 import { MotionConfig, motion, type Variants } from "motion/react"
 
 import { BrandLogo } from "@/components/brand/logo"
+import { useTranslation } from "@/components/language-provider"
+import type { TranslationKey } from "@/lib/i18n"
 
 const MotionLink = motion.create(Link)
 
 const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
-const quickLinks = [
-  { label: "Home", href: "/" },
-  { label: "Harvest Batches", href: "/harvest-batches" },
-  { label: "AI Assistant", href: "/ai-assistant" },
-  { label: "About", href: "/about" },
-] as const
+const quickLinks: { labelKey: TranslationKey; href: string }[] = [
+  { labelKey: "nav.home", href: "/" },
+  { labelKey: "nav.harvestBatches", href: "/harvest-batches" },
+  { labelKey: "nav.aiAssistant", href: "/ai-assistant" },
+  { labelKey: "nav.about", href: "/about" },
+]
 
-const cropCategories = [
-  { label: "Fruits", href: "/harvest-batches?category=fruits" },
-  { label: "Vegetables", href: "/harvest-batches?category=vegetables" },
-  { label: "Rice & Grains", href: "/harvest-batches?category=rice-grains" },
-  { label: "Fish", href: "/harvest-batches?category=fish" },
-  { label: "Honey & Dairy", href: "/harvest-batches?category=honey-dairy" },
-  { label: "Spices", href: "/harvest-batches?category=spices" },
-] as const
-
-const contactItems: {
-  label: string
-  value: string
-  icon: LucideIcon
-  href?: string
-}[] = [
+const cropCategories: { labelKey: TranslationKey; href: string }[] = [
+  { labelKey: "category.fruits", href: "/harvest-batches?category=fruits" },
   {
-    label: "Email",
-    value: "hello@krishokbazar.example",
-    href: "mailto:hello@krishokbazar.example",
-    icon: Mail,
+    labelKey: "category.vegetables",
+    href: "/harvest-batches?category=vegetables",
   },
   {
-    label: "Phone",
-    value: "+880 1XXX-XXXXXX",
-    icon: Phone,
+    labelKey: "category.riceGrains",
+    href: "/harvest-batches?category=rice-grains",
   },
+  { labelKey: "category.fish", href: "/harvest-batches?category=fish" },
   {
-    label: "Address",
-    value: "Bangladesh",
-    icon: MapPin,
+    labelKey: "category.honeyDairy",
+    href: "/harvest-batches?category=honey-dairy",
   },
+  { labelKey: "category.spices", href: "/harvest-batches?category=spices" },
 ]
 
 const footerVariants: Variants = {
@@ -207,7 +194,32 @@ function FooterLink({ href, label }: { href: string; label: string }) {
 }
 
 function Footer() {
+  const { t } = useTranslation()
   const year = new Date().getFullYear()
+
+  const contactItems: {
+    label: string
+    value: string
+    icon: LucideIcon
+    href?: string
+  }[] = [
+    {
+      label: t("footer.contact.email"),
+      value: "hello@krishokbazar.example",
+      href: "mailto:hello@krishokbazar.example",
+      icon: Mail,
+    },
+    {
+      label: t("footer.contact.phone"),
+      value: "+880 1XXX-XXXXXX",
+      icon: Phone,
+    },
+    {
+      label: t("footer.contact.address"),
+      value: t("footer.contact.addressValue"),
+      icon: MapPin,
+    },
+  ]
 
   return (
     <MotionConfig reducedMotion="user">
@@ -249,12 +261,10 @@ function Footer() {
                 >
                   <BrandLogo size="lg" />
                   <p className="mt-6 max-w-sm text-lg leading-snug font-medium tracking-[-0.02em] text-foreground sm:text-xl">
-                    From Bangladeshi farms to your family table.
+                    {t("footer.tagline")}
                   </p>
                   <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
-                    Krishok Bazar is a farm-to-home pre-order platform connecting
-                    mindful households with seasonal harvests from local growers —
-                    fresh, fair and traceable.
+                    {t("footer.description")}
                   </p>
                 </motion.div>
 
@@ -264,12 +274,15 @@ function Footer() {
                   className="lg:col-span-2"
                 >
                   <FooterHeading id="footer-quick-links">
-                    Quick Links
+                    {t("footer.quickLinks")}
                   </FooterHeading>
                   <ul className="mt-5 flex flex-col items-start gap-3.5">
                     {quickLinks.map((item) => (
                       <li key={item.href}>
-                        <FooterLink href={item.href} label={item.label} />
+                        <FooterLink
+                          href={item.href}
+                          label={t(item.labelKey)}
+                        />
                       </li>
                     ))}
                   </ul>
@@ -281,12 +294,15 @@ function Footer() {
                   className="lg:col-span-3 xl:col-span-2"
                 >
                   <FooterHeading id="footer-categories">
-                    Crop Categories
+                    {t("footer.cropCategories")}
                   </FooterHeading>
                   <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3.5 sm:grid-cols-1">
                     {cropCategories.map((item) => (
                       <li key={item.href}>
-                        <FooterLink href={item.href} label={item.label} />
+                        <FooterLink
+                          href={item.href}
+                          label={t(item.labelKey)}
+                        />
                       </li>
                     ))}
                   </ul>
@@ -297,7 +313,9 @@ function Footer() {
                   aria-labelledby="footer-contact"
                   className="sm:col-span-2 lg:col-span-3"
                 >
-                  <FooterHeading id="footer-contact">Contact</FooterHeading>
+                  <FooterHeading id="footer-contact">
+                    {t("footer.contact")}
+                  </FooterHeading>
                   <ul className="mt-5 space-y-4">
                     {contactItems.map((item) => {
                       const Icon = item.icon
@@ -329,8 +347,7 @@ function Footer() {
                     })}
                   </ul>
                   <p className="mt-5 max-w-xs text-xs leading-5 text-muted-foreground">
-                    Contact details are placeholders until official channels are
-                    announced.
+                    {t("footer.contactNote")}
                   </p>
                 </motion.section>
               </div>
@@ -340,10 +357,10 @@ function Footer() {
                 className="mt-10 flex flex-col gap-5 border-t border-border/70 pt-6 sm:mt-12 sm:flex-row sm:items-center sm:justify-between sm:pt-7"
               >
                 <p className="text-sm text-muted-foreground">
-                  © {year} Krishok Bazar. All rights reserved.
+                  {t("footer.copyright", { year })}
                 </p>
 
-                <nav aria-label="Social links">
+                <nav aria-label={t("footer.socialLabel")}>
                   <ul className="flex items-center gap-2">
                     {socialLinks.map((item) => {
                       const Icon = item.icon
@@ -353,8 +370,12 @@ function Footer() {
                           <motion.a
                             href="#"
                             onClick={(event) => event.preventDefault()}
-                            aria-label={`${item.label} — link placeholder`}
-                            title={`${item.label} — link placeholder`}
+                            aria-label={t("footer.socialLinkLabel", {
+                              platform: item.label,
+                            })}
+                            title={t("footer.socialLinkLabel", {
+                              platform: item.label,
+                            })}
                             variants={socialVariants}
                             initial="rest"
                             animate="rest"

@@ -25,6 +25,7 @@ import {
 import { useTheme } from "next-themes"
 
 import { BrandLogo } from "@/components/brand/logo"
+import { useTranslation } from "@/components/language-provider"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -35,6 +36,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { languages, type TranslationKey } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 const MotionLink = motion.create(Link)
@@ -85,27 +87,27 @@ const themeIconVariants: Variants = {
 }
 
 type NavItem = {
-  label: string
+  labelKey: TranslationKey
   href: string
   icon: LucideIcon
   desktopIcon?: LucideIcon
 }
 
 const navItems: NavItem[] = [
-  { label: "Home", href: "/", icon: Home },
+  { labelKey: "nav.home", href: "/", icon: Home },
   {
-    label: "Harvest Batches",
+    labelKey: "nav.harvestBatches",
     href: "/harvest-batches",
     icon: Leaf,
     desktopIcon: Leaf,
   },
   {
-    label: "AI Assistant",
+    labelKey: "nav.aiAssistant",
     href: "/ai-assistant",
     icon: Sparkles,
     desktopIcon: Sparkles,
   },
-  { label: "About", href: "/about", icon: Info, desktopIcon: Info },
+  { labelKey: "nav.about", href: "/about", icon: Info, desktopIcon: Info },
 ]
 
 function isActivePath(pathname: string, href: string) {
@@ -118,9 +120,10 @@ function isActivePath(pathname: string, href: string) {
 
 function DesktopNav({ pathname }: { pathname: string }) {
   const indicatorId = React.useId()
+  const { t } = useTranslation()
 
   return (
-    <nav aria-label="Primary" className="hidden lg:block">
+    <nav aria-label={t("nav.primary")} className="hidden lg:block">
       <ul className="flex items-center gap-0.5">
         {navItems.map((item) => {
           const isActive = isActivePath(pathname, item.href)
@@ -153,7 +156,7 @@ function DesktopNav({ pathname }: { pathname: string }) {
                   />
                 ) : null}
                 <span className="relative">
-                  {item.label}
+                  {t(item.labelKey)}
                   {isActive ? (
                     <motion.span
                       aria-hidden="true"
@@ -179,14 +182,15 @@ function DesktopNav({ pathname }: { pathname: string }) {
 
 function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme()
+  const { t } = useTranslation()
   const isDark = resolvedTheme === "dark"
   const iconDirection = isDark ? 1 : -1
 
   return (
     <Button
       variant="ghost"
-      size="icon-lg"
-      aria-label="Toggle color theme"
+      size="icon"
+      aria-label={t("nav.themeToggle")}
       onClick={() => setTheme(isDark ? "light" : "dark")}
       render={
         <motion.button
@@ -196,7 +200,7 @@ function ThemeToggle({ className }: { className?: string }) {
         />
       }
       className={cn(
-        "relative rounded-full bg-secondary text-foreground/75 transition-colors duration-200 hover:bg-accent hover:text-primary dark:bg-secondary dark:hover:bg-accent",
+        "relative rounded-full bg-secondary text-foreground/75 transition-colors duration-200 hover:bg-accent hover:text-primary sm:size-9 dark:bg-secondary dark:hover:bg-accent",
         className
       )}
     >
@@ -237,6 +241,48 @@ function ThemeToggle({ className }: { className?: string }) {
   )
 }
 
+function LanguageToggle({ className }: { className?: string }) {
+  const { language, setLanguage, t } = useTranslation()
+
+  return (
+    <div
+      role="group"
+      aria-label={t("language.label")}
+      className={cn(
+        "inline-flex h-9 shrink-0 items-center rounded-full border border-border/70 bg-secondary p-0.5",
+        className
+      )}
+    >
+      {languages.map((code) => {
+        const isActive = language === code
+
+        return (
+          <button
+            key={code}
+            type="button"
+            lang={code}
+            aria-pressed={isActive}
+            aria-label={
+              code === "en" ? t("language.english") : t("language.bangla")
+            }
+            onClick={() => setLanguage(code)}
+            className={cn(
+              "inline-flex h-8 items-center justify-center rounded-full px-1 text-[0.6875rem] font-semibold transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/30 sm:px-2.5 sm:text-xs",
+              isActive
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {code === "en"
+              ? t("language.shortEnglish")
+              : t("language.shortBangla")}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 type AuthActionsProps = {
   className?: string
   stacked?: boolean
@@ -248,6 +294,8 @@ function AuthActions({
   stacked = false,
   onNavigate,
 }: AuthActionsProps) {
+  const { t } = useTranslation()
+
   return (
     <div className={cn("flex items-center gap-1.5", className)}>
       <Button
@@ -268,7 +316,7 @@ function AuthActions({
         )}
       >
         <LogIn className="size-4" aria-hidden="true" />
-        Login
+        {t("nav.login")}
       </Button>
       <Button
         render={
@@ -286,7 +334,7 @@ function AuthActions({
         )}
       >
         <UserPlus className="size-4" aria-hidden="true" />
-        Register
+        {t("nav.register")}
       </Button>
     </div>
   )
@@ -295,6 +343,7 @@ function AuthActions({
 function MobileNav({ pathname }: { pathname: string }) {
   const [open, setOpen] = React.useState(false)
   const activeIndicatorId = React.useId()
+  const { t } = useTranslation()
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -302,7 +351,7 @@ function MobileNav({ pathname }: { pathname: string }) {
         render={
           <Button
             variant="ghost"
-            size="icon-lg"
+            size="icon"
             render={
               <motion.button
                 whileHover={{ scale: 1.05 }}
@@ -310,8 +359,8 @@ function MobileNav({ pathname }: { pathname: string }) {
                 transition={interactiveTransition}
               />
             }
-            className="rounded-full text-foreground transition-colors duration-200 hover:bg-secondary lg:hidden"
-            aria-label="Open navigation menu"
+            className="rounded-full text-foreground transition-colors duration-200 hover:bg-secondary sm:size-9 lg:hidden"
+            aria-label={t("nav.openMenu")}
           />
         }
       >
@@ -325,9 +374,9 @@ function MobileNav({ pathname }: { pathname: string }) {
         className="gap-0 border-border/70 bg-background p-0 data-[side=right]:w-[88%] sm:data-[side=right]:w-full sm:data-[side=right]:max-w-sm"
       >
         <SheetHeader className="flex-row items-center justify-between gap-4 border-b border-border/70 px-5 py-4">
-          <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+          <SheetTitle className="sr-only">{t("nav.menuTitle")}</SheetTitle>
           <SheetDescription className="sr-only">
-            Browse Krishok Bazar pages and access your account.
+            {t("nav.menuDescription")}
           </SheetDescription>
           <BrandLogo size="sm" onClick={() => setOpen(false)} />
           <SheetClose
@@ -343,7 +392,7 @@ function MobileNav({ pathname }: { pathname: string }) {
                   />
                 }
                 className="rounded-full text-muted-foreground transition-colors duration-200 hover:bg-secondary hover:text-foreground"
-                aria-label="Close navigation menu"
+                aria-label={t("nav.closeMenu")}
               />
             }
           >
@@ -352,7 +401,7 @@ function MobileNav({ pathname }: { pathname: string }) {
         </SheetHeader>
 
         <div className="flex flex-1 flex-col overflow-y-auto">
-          <nav aria-label="Mobile primary" className="px-3 py-5">
+          <nav aria-label={t("nav.mobilePrimary")} className="px-3 py-5">
             <ul className="flex flex-col gap-1">
               {navItems.map((item) => {
                 const isActive = isActivePath(pathname, item.href)
@@ -392,14 +441,14 @@ function MobileNav({ pathname }: { pathname: string }) {
                       >
                         <Icon className="size-[1.125rem]" aria-hidden="true" />
                       </span>
-                      <span className="relative z-10">{item.label}</span>
+                      <span className="relative z-10">{t(item.labelKey)}</span>
                       {isActive ? (
                         <span className="relative z-10 ml-auto flex items-center gap-1.5 text-xs font-medium text-primary/70">
                           <span
                             className="size-1.5 rounded-full bg-primary"
                             aria-hidden="true"
                           />
-                          Current
+                          {t("nav.current")}
                         </span>
                       ) : null}
                     </MotionLink>
@@ -411,7 +460,7 @@ function MobileNav({ pathname }: { pathname: string }) {
 
           <div className="mt-auto border-t border-border/70 bg-muted/40 px-5 py-5">
             <p className="mb-3 text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
-              Account
+              {t("nav.account")}
             </p>
             <AuthActions
               stacked
@@ -450,8 +499,9 @@ function Navbar() {
         </div>
 
         <div className="mx-auto w-full max-w-[86rem] px-3 py-3 sm:px-5 sm:py-4 lg:px-6">
-          <div className="flex h-16 items-center gap-3 rounded-[1.75rem] border border-border/80 bg-card/95 px-3 shadow-lg shadow-primary/10 backdrop-blur-xl sm:h-[4.5rem] sm:gap-4 sm:rounded-[2rem] sm:px-5 lg:px-6 dark:border-primary/25">
-            <BrandLogo />
+          <div className="flex h-16 items-center gap-2 rounded-[1.75rem] border border-border/80 bg-card/95 px-2 shadow-lg shadow-primary/10 backdrop-blur-xl sm:h-[4.5rem] sm:gap-4 sm:rounded-[2rem] sm:px-5 lg:px-6 dark:border-primary/25">
+            <BrandLogo size="sm" className="sm:hidden" />
+            <BrandLogo className="hidden sm:inline-flex" />
 
             <span
               aria-hidden="true"
@@ -461,7 +511,8 @@ function Navbar() {
             <DesktopNav pathname={pathname} />
 
             {/* Auth slot — swap AuthActions for a profile dropdown once a session is available. */}
-            <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            <div className="ml-auto flex items-center gap-0.5 sm:gap-2">
+              <LanguageToggle />
               <ThemeToggle />
               <span
                 aria-hidden="true"

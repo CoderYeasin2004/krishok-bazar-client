@@ -4,6 +4,9 @@ import type { ComponentType } from "react"
 import { Eye, Target, type LucideIcon } from "lucide-react"
 import { MotionConfig, motion, type Variants } from "motion/react"
 
+import { useTranslation } from "@/components/language-provider"
+import type { TranslationKey } from "@/lib/i18n"
+
 import { SectionHeading } from "./section-heading"
 import {
   SeedlingHandsArt,
@@ -13,22 +16,20 @@ import {
 const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const pillars: {
-  title: string
-  description: string
+  titleKey: TranslationKey
+  descriptionKey: TranslationKey
   icon: LucideIcon
   Art: ComponentType<{ className?: string }>
 }[] = [
   {
-    title: "Our Mission",
-    description:
-      "To connect farmers directly with buyers and promote fair agricultural trade.",
+    titleKey: "about.mission.title",
+    descriptionKey: "about.mission.description",
     icon: Target,
     Art: SeedlingHandsArt,
   },
   {
-    title: "Our Vision",
-    description:
-      "To build a transparent and accessible farm-to-home marketplace.",
+    titleKey: "about.vision.title",
+    descriptionKey: "about.vision.description",
     icon: Eye,
     Art: VisionGlobeArt,
   },
@@ -53,6 +54,8 @@ const cardVariants: Variants = {
 }
 
 function MissionVision() {
+  const { t } = useTranslation()
+
   return (
     <MotionConfig reducedMotion="user">
       <section
@@ -70,7 +73,10 @@ function MissionVision() {
               id="mission-vision-heading"
               title={
                 <>
-                  Our Mission &amp; <span className="text-primary">Vision</span>
+                  {t("about.missionVision.titleLead")}{" "}
+                  <span className="text-primary">
+                    {t("about.missionVision.titleAccent")}
+                  </span>
                 </>
               }
             />
@@ -89,7 +95,7 @@ function MissionVision() {
 
               return (
                 <motion.article
-                  key={pillar.title}
+                  key={pillar.titleKey}
                   variants={cardVariants}
                   whileHover="hover"
                   className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border/70 bg-linear-to-br from-accent/75 via-card to-card p-4 shadow-sm shadow-primary/5 transition-[border-color,box-shadow] duration-300 hover:border-primary/25 hover:shadow-xl hover:shadow-primary/10 sm:flex-row sm:items-stretch sm:gap-5 sm:p-5 md:flex-col md:gap-0 md:p-4 lg:flex-row lg:gap-5 lg:p-5"
@@ -117,11 +123,11 @@ function MissionVision() {
                         <Icon className="size-5" aria-hidden="true" />
                       </motion.span>
                       <h3 className="text-xl font-bold tracking-[-0.02em] text-foreground sm:text-2xl">
-                        {pillar.title}
+                        {t(pillar.titleKey)}
                       </h3>
                     </div>
                     <p className="mt-3.5 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                      {pillar.description}
+                      {t(pillar.descriptionKey)}
                     </p>
                   </div>
                 </motion.article>

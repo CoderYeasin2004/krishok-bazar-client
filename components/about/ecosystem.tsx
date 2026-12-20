@@ -12,6 +12,9 @@ import {
 } from "lucide-react"
 import { MotionConfig, motion, useReducedMotion, type Variants } from "motion/react"
 
+import { useTranslation } from "@/components/language-provider"
+import type { TranslationKey } from "@/lib/i18n"
+
 import { SectionHeading } from "./section-heading"
 import {
   FarmerStageArt,
@@ -26,15 +29,35 @@ import {
 const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const stages: {
-  title: string
+  titleKey: TranslationKey
   icon: LucideIcon
   Art: ComponentType<{ className?: string }>
 }[] = [
-  { title: "Farmer", icon: Sprout, Art: FarmerStageArt },
-  { title: "Harvest Batch", icon: CalendarDays, Art: HarvestStageArt },
-  { title: "Krishok Bazar", icon: Store, Art: MarketStageArt },
-  { title: "Buyer", icon: ShoppingBasket, Art: BuyerStageArt },
-  { title: "Delivery", icon: Truck, Art: DeliveryStageArt },
+  {
+    titleKey: "about.ecosystem.farmer",
+    icon: Sprout,
+    Art: FarmerStageArt,
+  },
+  {
+    titleKey: "about.ecosystem.harvestBatch",
+    icon: CalendarDays,
+    Art: HarvestStageArt,
+  },
+  {
+    titleKey: "about.ecosystem.krishokBazar",
+    icon: Store,
+    Art: MarketStageArt,
+  },
+  {
+    titleKey: "about.ecosystem.buyer",
+    icon: ShoppingBasket,
+    Art: BuyerStageArt,
+  },
+  {
+    titleKey: "about.ecosystem.delivery",
+    icon: Truck,
+    Art: DeliveryStageArt,
+  },
 ]
 
 const listVariants: Variants = {
@@ -138,6 +161,7 @@ function VerticalFlowArrow({
 
 function Ecosystem() {
   const shouldReduceMotion = useReducedMotion()
+  const { t } = useTranslation()
 
   return (
     <MotionConfig reducedMotion="user">
@@ -166,11 +190,13 @@ function Ecosystem() {
               id="ecosystem-heading"
               title={
                 <>
-                  A Better Way to Bring{" "}
-                  <span className="text-primary">Harvest Home</span>
+                  {t("about.ecosystem.titleLead")}{" "}
+                  <span className="text-primary">
+                    {t("about.ecosystem.titleAccent")}
+                  </span>
                 </>
               }
-              description="Krishok Bazar connects farmers and buyers through a simple, transparent process."
+              description={t("about.ecosystem.description")}
             />
           </motion.div>
 
@@ -238,7 +264,7 @@ function Ecosystem() {
 
                   return (
                     <motion.li
-                      key={stage.title}
+                      key={stage.titleKey}
                       variants={stageVariants}
                       className="group relative flex flex-col items-center"
                     >
@@ -269,7 +295,7 @@ function Ecosystem() {
                         <span className="flex size-5 items-center justify-center rounded-full bg-accent text-primary">
                           <Icon className="size-3" aria-hidden="true" />
                         </span>
-                        {stage.title}
+                        {t(stage.titleKey)}
                       </span>
 
                       {index < stages.length - 1 ? (

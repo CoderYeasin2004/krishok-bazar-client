@@ -1,8 +1,13 @@
+"use client"
+
+import { useTranslation } from "@/components/language-provider"
 import { cn } from "@/lib/utils"
 
 type ArtProps = { className?: string }
 
 function MarketStageArt({ className }: ArtProps) {
+  const { t } = useTranslation()
+
   return (
     <svg
       viewBox="0 0 220 210"
@@ -49,7 +54,7 @@ function MarketStageArt({ className }: ArtProps) {
           fontWeight="700"
           letterSpacing="0.2"
         >
-          Krishok Bazar
+          {t("brand.nameFirst")} {t("brand.nameSecond")}
         </text>
         <path d="M44 44L44 48M176 44L176 48" stroke="#b98a3f" strokeWidth="2" strokeLinecap="round" />
       </g>

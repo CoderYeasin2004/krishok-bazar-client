@@ -1,3 +1,6 @@
+"use client"
+
+import { useTranslation } from "@/components/language-provider"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
@@ -264,14 +267,16 @@ function WhyBuyDirectSkeleton() {
 }
 
 export default function Loading() {
+  const { t } = useTranslation()
+
   return (
     <div
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="Loading Krishok Bazar homepage"
+      aria-label={t("states.loadingHomepageAria")}
     >
-      <span className="sr-only">Loading Krishok Bazar homepage…</span>
+      <span className="sr-only">{t("states.loadingHomepage")}</span>
       <HeroSkeleton />
       <HarvestBatchesSkeleton />
       <HowItWorksSkeleton />

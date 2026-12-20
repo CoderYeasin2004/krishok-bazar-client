@@ -1,35 +1,52 @@
+"use client"
+
 import Link from "next/link"
-import { ArrowRight, CalendarDays, Home, Leaf, Sprout } from "lucide-react"
+import {
+  ArrowRight,
+  CalendarDays,
+  Home,
+  Leaf,
+  Sprout,
+  type LucideIcon,
+} from "lucide-react"
 
 import { WhyBuyDirect } from "@/components/home/why-buy-direct"
+import { useTranslation } from "@/components/language-provider"
 import { Reveal } from "@/components/motion/reveal"
 import { Button } from "@/components/ui/button"
+import type { TranslationKey } from "@/lib/i18n"
 
-const steps = [
-  "Choose a harvest batch",
-  "Place your pre-order",
-  "Receive it fresh at home",
+const steps: TranslationKey[] = [
+  "home.hero.steps.choose",
+  "home.hero.steps.preorder",
+  "home.hero.steps.receive",
 ]
 
-const values = [
+const values: {
+  icon: LucideIcon
+  titleKey: TranslationKey
+  descriptionKey: TranslationKey
+}[] = [
   {
     icon: CalendarDays,
-    title: "Reserved before harvest",
-    description: "Pick a harvest batch while it is still growing in the field.",
+    titleKey: "home.values.reserved.title",
+    descriptionKey: "home.values.reserved.description",
   },
   {
     icon: Leaf,
-    title: "Direct from growers",
-    description: "Every basket is sourced straight from Bangladeshi farms.",
+    titleKey: "home.values.direct.title",
+    descriptionKey: "home.values.direct.description",
   },
   {
     icon: Home,
-    title: "Fresh to your door",
-    description: "Delivered at peak freshness, from field to home.",
+    titleKey: "home.values.fresh.title",
+    descriptionKey: "home.values.fresh.description",
   },
 ]
 
 export default function Page() {
+  const { t } = useTranslation()
+
   return (
     <>
       <section className="relative isolate overflow-hidden">
@@ -52,24 +69,22 @@ export default function Page() {
           <div>
             <p className="kb-fade-up inline-flex items-center gap-2 rounded-full border border-primary/10 bg-accent px-3.5 py-1.5 text-xs font-medium tracking-wide text-accent-foreground">
               <Sprout className="size-3.5" aria-hidden="true" />
-              Farm-to-home harvest pre-orders
+              {t("home.hero.badge")}
             </p>
 
             <h1
               className="kb-fade-up mt-6 max-w-xl text-4xl leading-[1.05] font-semibold tracking-[-0.04em] text-foreground sm:text-5xl lg:text-6xl"
               style={{ animationDelay: "80ms" }}
             >
-              Fresh harvests,{" "}
-              <span className="text-primary">pre-ordered with care.</span>
+              {t("home.hero.titleLead")}{" "}
+              <span className="text-primary">{t("home.hero.titleAccent")}</span>
             </h1>
 
             <p
               className="kb-fade-up mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg"
               style={{ animationDelay: "170ms" }}
             >
-              Krishok Bazar connects your kitchen directly with Bangladeshi
-              farms. Reserve the season&apos;s harvest before it leaves the
-              field and receive it at its freshest.
+              {t("home.hero.description")}
             </p>
 
             <div
@@ -80,7 +95,7 @@ export default function Page() {
                 render={<Link href="/harvest-batches" />}
                 className="h-11 rounded-full px-6 text-sm font-medium shadow-sm transition-all duration-200 ease-out hover:bg-primary/90 motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]"
               >
-                Browse harvest batches
+                {t("home.hero.browse")}
                 <ArrowRight
                   className="size-4 transition-transform duration-200 ease-out motion-safe:group-hover/button:translate-x-0.5"
                   aria-hidden="true"
@@ -91,7 +106,7 @@ export default function Page() {
                 render={<Link href="#how-it-works" />}
                 className="h-11 rounded-full border-border bg-transparent px-6 text-sm font-medium text-foreground transition-all duration-200 ease-out hover:bg-secondary hover:text-primary motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]"
               >
-                How it works
+                {t("home.hero.howItWorks")}
               </Button>
             </div>
           </div>
@@ -112,25 +127,25 @@ export default function Page() {
                   className="size-4 text-primary-foreground/80 dark:text-primary/80"
                   aria-hidden="true"
                 />
-                The Krishok Bazar way
+                {t("home.hero.cardEyebrow")}
               </p>
 
               <p className="relative mt-14 text-3xl leading-[1.15] font-semibold tracking-[-0.03em] sm:text-[2.125rem]">
-                Know what&apos;s growing.
+                {t("home.hero.cardTitleLead")}
                 <br />
                 <span className="text-primary-foreground/70 dark:text-accent-foreground/75">
-                  Reserve it before it&apos;s picked.
+                  {t("home.hero.cardTitleAccent")}
                 </span>
               </p>
 
               <ol className="relative mt-10 space-y-4 border-t border-primary-foreground/15 pt-6 text-sm dark:border-primary/20">
-                {steps.map((step, index) => (
-                  <li key={step} className="flex items-center gap-3">
+                {steps.map((stepKey, index) => (
+                  <li key={stepKey} className="flex items-center gap-3">
                     <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10 text-xs font-semibold text-primary-foreground dark:bg-primary/15 dark:text-accent-foreground">
                       {index + 1}
                     </span>
                     <span className="text-primary-foreground/85 dark:text-foreground/85">
-                      {step}
+                      {t(stepKey)}
                     </span>
                   </li>
                 ))}
@@ -144,23 +159,27 @@ export default function Page() {
         id="how-it-works"
         className="border-t border-border/70 bg-card/40"
       >
-        <h2 className="sr-only">How Krishok Bazar works</h2>
+        <h2 className="sr-only">{t("home.values.heading")}</h2>
         <div className="mx-auto grid max-w-7xl gap-4 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:px-8">
           {values.map((value, index) => {
             const Icon = value.icon
 
             return (
-              <Reveal key={value.title} delay={index * 100} className="h-full">
+              <Reveal
+                key={value.titleKey}
+                delay={index * 100}
+                className="h-full"
+              >
                 <div className="group flex h-full gap-4 rounded-2xl p-4 transition-colors duration-200 hover:bg-accent/50">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary transition-transform duration-200 ease-out motion-safe:group-hover:scale-105">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
-                      {value.title}
+                      {t(value.titleKey)}
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {value.description}
+                      {t(value.descriptionKey)}
                     </p>
                   </div>
                 </div>

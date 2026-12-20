@@ -3,6 +3,9 @@
 import type { ComponentType } from "react"
 import { MotionConfig, motion, useReducedMotion, type Variants } from "motion/react"
 
+import { useTranslation } from "@/components/language-provider"
+import type { TranslationKey } from "@/lib/i18n"
+
 import { SectionHeading } from "./section-heading"
 import {
   ChooseHarvestArt,
@@ -14,13 +17,13 @@ import {
 const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const steps: {
-  title: string
+  titleKey: TranslationKey
   Art: ComponentType<{ className?: string }>
 }[] = [
-  { title: "Choose a Harvest", Art: ChooseHarvestArt },
-  { title: "Pre-order in kg", Art: WeighArt },
-  { title: "Pay Securely", Art: PayArt },
-  { title: "Get It Delivered After Harvest", Art: ParcelArt },
+  { titleKey: "about.how.choose", Art: ChooseHarvestArt },
+  { titleKey: "about.how.preorder", Art: WeighArt },
+  { titleKey: "about.how.pay", Art: PayArt },
+  { titleKey: "about.how.delivery", Art: ParcelArt },
 ]
 
 const gridVariants: Variants = {
@@ -61,6 +64,7 @@ function StepConnector({ className }: { className?: string }) {
 
 function HowItWorks() {
   const shouldReduceMotion = useReducedMotion()
+  const { t } = useTranslation()
 
   return (
     <MotionConfig reducedMotion="user">
@@ -84,8 +88,8 @@ function HowItWorks() {
           >
             <SectionHeading
               id="how-it-works-heading"
-              title="How It Works"
-              description="From the field to your doorstep in four simple steps."
+              title={t("about.how.title")}
+              description={t("about.how.description")}
             />
           </motion.div>
 
@@ -100,7 +104,7 @@ function HowItWorks() {
               const Art = step.Art
 
               return (
-                <motion.li key={step.title} variants={cardVariants} className="relative h-full">
+                <motion.li key={step.titleKey} variants={cardVariants} className="relative h-full">
                   <motion.article
                     whileHover={{ y: -6 }}
                     transition={{ type: "spring", stiffness: 340, damping: 26, mass: 0.7 }}
@@ -136,7 +140,7 @@ function HowItWorks() {
                     </motion.div>
 
                     <h3 className="relative mt-4 max-w-[13rem] text-balance text-[0.9375rem] leading-snug font-semibold tracking-[-0.01em] text-foreground sm:text-base">
-                      {step.title}
+                      {t(step.titleKey)}
                     </h3>
                   </motion.article>
 

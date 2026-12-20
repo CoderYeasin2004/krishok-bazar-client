@@ -3,6 +3,9 @@
 import type { ComponentType } from "react"
 import { MotionConfig, motion, useReducedMotion, type Variants } from "motion/react"
 
+import { useTranslation } from "@/components/language-provider"
+import type { TranslationKey } from "@/lib/i18n"
+
 import { SectionHeading } from "./section-heading"
 import {
   FairScaleIcon,
@@ -14,28 +17,28 @@ import {
 const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const reasons: {
-  title: string
-  description: string
+  titleKey: TranslationKey
+  descriptionKey: TranslationKey
   Art: ComponentType<{ className?: string }>
 }[] = [
   {
-    title: "Direct from Farmers",
-    description: "Buy directly from farmer groups.",
+    titleKey: "about.why.direct.title",
+    descriptionKey: "about.why.direct.description",
     Art: FarmersIcon,
   },
   {
-    title: "Fair Pricing",
-    description: "Get the best price.",
+    titleKey: "about.why.fair.title",
+    descriptionKey: "about.why.fair.description",
     Art: FairScaleIcon,
   },
   {
-    title: "Fresh Harvest",
-    description: "Enjoy farm-fresh produce.",
+    titleKey: "about.why.fresh.title",
+    descriptionKey: "about.why.fresh.description",
     Art: LeafPairIcon,
   },
   {
-    title: "Transparent Sourcing",
-    description: "Know where your food comes from.",
+    titleKey: "about.why.transparent.title",
+    descriptionKey: "about.why.transparent.description",
     Art: ShieldCheckIcon,
   },
 ]
@@ -57,6 +60,7 @@ const cardVariants: Variants = {
 
 function WhyChoose() {
   const shouldReduceMotion = useReducedMotion()
+  const { t } = useTranslation()
 
   return (
     <MotionConfig reducedMotion="user">
@@ -80,7 +84,7 @@ function WhyChoose() {
           >
             <SectionHeading
               id="why-choose-heading"
-              title="Why Choose Krishok Bazar"
+              title={t("about.why.title")}
             />
           </motion.div>
 
@@ -95,7 +99,7 @@ function WhyChoose() {
               const Art = reason.Art
 
               return (
-                <motion.li key={reason.title} variants={cardVariants} className="h-full">
+                <motion.li key={reason.titleKey} variants={cardVariants} className="h-full">
                   <motion.article
                     whileHover={{ y: -6 }}
                     transition={{ type: "spring", stiffness: 340, damping: 26, mass: 0.7 }}
@@ -128,10 +132,10 @@ function WhyChoose() {
                     </motion.div>
 
                     <h3 className="relative mt-4 text-base font-semibold tracking-[-0.01em] text-foreground">
-                      {reason.title}
+                      {t(reason.titleKey)}
                     </h3>
                     <p className="relative mt-1.5 max-w-[14rem] text-sm leading-relaxed text-muted-foreground">
-                      {reason.description}
+                      {t(reason.descriptionKey)}
                     </p>
                   </motion.article>
                 </motion.li>

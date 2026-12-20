@@ -1,5 +1,8 @@
+"use client"
+
 import Link from "next/link"
 
+import { useTranslation } from "@/components/language-provider"
 import { cn } from "@/lib/utils"
 
 const logoStyles = {
@@ -99,13 +102,14 @@ function BrandLogo({
   className,
   onClick,
 }: BrandLogoProps) {
+  const { language, t } = useTranslation()
   const styles = logoStyles[size]
 
   return (
     <Link
       href={href}
       onClick={onClick}
-      aria-label="Krishok Bazar — home"
+      aria-label={t("brand.home")}
       className={cn(
         "inline-flex w-fit shrink-0 items-center rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         size === "sm" ? "gap-2" : "gap-2.5",
@@ -116,20 +120,23 @@ function BrandLogo({
       <span className="flex flex-col justify-center">
         <span
           className={cn(
-            "leading-none font-semibold tracking-[-0.035em] text-foreground",
+            "leading-none font-semibold text-foreground",
+            language === "bn" ? "tracking-normal" : "tracking-[-0.035em]",
             styles.wordmark
           )}
         >
-          Krishok <span className="text-primary">Bazar</span>
+          {t("brand.nameFirst")}{" "}
+          <span className="text-primary">{t("brand.nameSecond")}</span>
         </span>
         {showTagline ? (
           <span
             className={cn(
               "leading-none font-medium text-muted-foreground uppercase",
-              styles.tagline
+              styles.tagline,
+              language === "bn" && "tracking-[0.06em]"
             )}
           >
-            Farm to home
+            {t("brand.tagline")}
           </span>
         ) : null}
       </span>

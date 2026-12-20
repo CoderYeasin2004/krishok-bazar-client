@@ -9,32 +9,34 @@ import {
 } from "lucide-react"
 import { MotionConfig, motion, type Variants } from "motion/react"
 
+import { useTranslation } from "@/components/language-provider"
+import type { TranslationKey } from "@/lib/i18n"
+
 const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const benefits: {
-  title: string
-  description: string
+  titleKey: TranslationKey
+  descriptionKey: TranslationKey
   icon: LucideIcon
 }[] = [
   {
-    title: "Direct from Farmers",
-    description:
-      "Buy directly from farmers without unnecessary middlemen.",
+    titleKey: "home.why.direct.title",
+    descriptionKey: "home.why.direct.description",
     icon: Handshake,
   },
   {
-    title: "Fair Pricing",
-    description: "Fair value for both farmers and buyers.",
+    titleKey: "home.why.fair.title",
+    descriptionKey: "home.why.fair.description",
     icon: BadgeDollarSign,
   },
   {
-    title: "Fresh Harvest",
-    description: "Get fresh produce directly from local farms.",
+    titleKey: "home.why.fresh.title",
+    descriptionKey: "home.why.fresh.description",
     icon: Sprout,
   },
   {
-    title: "Transparent Sourcing",
-    description: "Know where your produce comes from.",
+    titleKey: "home.why.transparent.title",
+    descriptionKey: "home.why.transparent.description",
     icon: ScanSearch,
   },
 ]
@@ -94,6 +96,8 @@ const iconVariants: Variants = {
 }
 
 function WhyBuyDirect() {
+  const { t } = useTranslation()
+
   return (
     <MotionConfig reducedMotion="user">
       <section
@@ -123,18 +127,17 @@ function WhyBuyDirect() {
           >
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/10 bg-accent px-3.5 py-1.5 text-xs font-medium tracking-wide text-accent-foreground">
               <Handshake className="size-3.5" aria-hidden="true" />
-              The direct advantage
+              {t("home.why.badge")}
             </p>
             <h2
               id="why-buy-direct-heading"
               className="mt-5 text-3xl leading-[1.1] font-semibold tracking-[-0.035em] text-foreground sm:text-4xl lg:text-[2.75rem]"
             >
-              Why buy directly{" "}
-              <span className="text-primary">from farmers?</span>
+              {t("home.why.titleLead")}{" "}
+              <span className="text-primary">{t("home.why.titleAccent")}</span>
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Shorten the journey from field to table — supporting local
-              growers and enjoying harvests at their freshest.
+              {t("home.why.description")}
             </p>
           </motion.div>
 
@@ -147,7 +150,7 @@ function WhyBuyDirect() {
 
               return (
                 <motion.article
-                  key={benefit.title}
+                  key={benefit.titleKey}
                   variants={cardVariants}
                   whileHover="hover"
                   className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border/80 bg-card p-6 shadow-sm shadow-primary/5 transition-[border-color,box-shadow] duration-300 ease-out hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10 sm:p-7 dark:hover:border-primary/30"
@@ -178,10 +181,10 @@ function WhyBuyDirect() {
 
                   <div className="relative mt-6 flex flex-1 flex-col">
                     <h3 className="text-base font-semibold tracking-[-0.01em] text-foreground sm:text-lg">
-                      {benefit.title}
+                      {t(benefit.titleKey)}
                     </h3>
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                      {benefit.description}
+                      {t(benefit.descriptionKey)}
                     </p>
                     <span
                       aria-hidden="true"

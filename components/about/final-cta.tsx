@@ -10,6 +10,7 @@ import {
 } from "motion/react"
 
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "@/components/language-provider"
 
 import { CtaLandscape, ProduceBasket } from "./illustrations/cta-landscape"
 
@@ -31,6 +32,7 @@ const itemVariants: Variants = {
 
 function FinalCta() {
   const shouldReduceMotion = useReducedMotion()
+  const { t } = useTranslation()
 
   return (
     <MotionConfig reducedMotion="user">
@@ -101,15 +103,17 @@ function FinalCta() {
               id="final-cta-heading"
               className="text-balance text-3xl leading-[1.08] font-bold tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl"
             >
-              Let&apos;s Make Every{" "}
-              <span className="text-[#b7f0a4]">Harvest Count</span>
+              {t("about.cta.titleLead")}{" "}
+              <span className="text-[#b7f0a4]">
+                {t("about.cta.titleAccent")}
+              </span>
             </motion.h2>
 
             <motion.p
               variants={itemVariants}
               className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[#e2eddb]/90 sm:text-base"
             >
-              Explore our fresh harvests and support local farmers.
+              {t("about.cta.description")}
             </motion.p>
 
             <motion.div
@@ -121,7 +125,7 @@ function FinalCta() {
                 render={<Link href="/harvest-batches" />}
                 className="h-11 rounded-full bg-[#2f9e4f] px-7 text-sm font-semibold text-white shadow-lg shadow-black/25 transition-all duration-200 ease-out hover:bg-[#38b45c] motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]"
               >
-                Explore Harvests
+                {t("about.cta.button")}
                 <ArrowRight
                   className="size-4 transition-transform duration-200 ease-out group-hover/button:translate-x-0.5"
                   aria-hidden="true"

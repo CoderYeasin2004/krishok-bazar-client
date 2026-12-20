@@ -11,12 +11,22 @@ function LocalizedMetadata() {
 
   useEffect(() => {
     const isAboutPage = pathname === "/about"
+    const isLoginPage = pathname === "/login"
+    const isRegisterPage = pathname === "/register"
     const expectedTitle = isAboutPage
       ? t("meta.about.title")
-      : t("meta.site.title")
+      : isLoginPage
+        ? t("meta.login.title")
+        : isRegisterPage
+          ? t("meta.register.title")
+          : t("meta.site.title")
     const expectedDescription = isAboutPage
       ? t("meta.about.description")
-      : t("meta.site.description")
+      : isLoginPage
+        ? t("meta.login.description")
+        : isRegisterPage
+          ? t("meta.register.description")
+          : t("meta.site.description")
 
     function syncMetadata() {
       if (document.title !== expectedTitle) {

@@ -16,6 +16,12 @@ const en = {
   "meta.about.title": "About · Krishok Bazar",
   "meta.about.description":
     "Krishok Bazar connects Bangladeshi farmers directly with buyers — fresh harvests, fair prices and a transparent farm-to-home marketplace.",
+  "meta.login.title": "Sign In · Krishok Bazar",
+  "meta.login.description":
+    "Sign in to your Krishok Bazar account to pre-order fresh harvests from Bangladeshi farms.",
+  "meta.register.title": "Register · Krishok Bazar",
+  "meta.register.description":
+    "Create a Krishok Bazar account as a buyer or a farmer group operator.",
 
   "brand.home": "Krishok Bazar — home",
   "brand.nameFirst": "Krishok",
@@ -199,8 +205,10 @@ const en = {
   "common.units.kg": "kg",
   "common.units.taka": "৳",
 
+  "auth.login.eyebrow": "Account access",
   "auth.login.title": "Welcome back",
-  "auth.login.subtitle": "Login to pre-order fresh harvests.",
+  "auth.login.subtitle": "Sign in to pre-order fresh harvests.",
+  "auth.register.eyebrow": "Join Krishok Bazar",
   "auth.register.title": "Create your account",
   "auth.register.subtitle":
     "Join Krishok Bazar to buy or sell fresh harvests.",
@@ -210,15 +218,41 @@ const en = {
   "auth.confirmPassword": "Confirm password",
   "auth.fullName": "Full name",
   "auth.phone": "Phone number",
+  "auth.district": "District",
+  "auth.selectDistrict": "Select your district",
   "auth.forgotPassword": "Forgot password?",
+  "auth.rememberMe": "Remember me",
+  "auth.orContinueWith": "Or continue with",
+  "auth.googleSignIn": "Continue with Google",
   "auth.noAccount": "Don't have an account?",
   "auth.haveAccount": "Already have an account?",
-  "auth.loginAction": "Login",
+  "auth.loginAction": "Sign In",
   "auth.registerAction": "Register",
+  "auth.loginLink": "Sign In",
+  "auth.registerLink": "Register",
   "auth.role": "Account type",
   "auth.role.buyer": "Buyer",
   "auth.role.farmer": "Farmer",
   "auth.role.operator": "Operator",
+  "auth.accountType": "Account type",
+  "auth.accountType.user": "User (Buyer)",
+  "auth.accountType.userDescription":
+    "Pre-order fresh harvests directly from local farms.",
+  "auth.accountType.operator": "Operator (Farmer Group)",
+  "auth.accountType.operatorDescription":
+    "Manage and sell harvests for a farm or farmer group.",
+  "auth.farmGroupName": "Farm / Group Name",
+  "auth.farmGroupNamePlaceholder": "Enter your farm or farmer group name",
+  "auth.farmGroupNameHelp": "Required for Operator (Farmer Group) accounts.",
+  "auth.passwordHint":
+    "At least 6 characters, including uppercase and lowercase letters.",
+  "auth.termsLabel": "I agree to the Terms and Conditions.",
+  "auth.showPassword": "Show password",
+  "auth.hidePassword": "Hide password",
+  "auth.notice.forgot": "Password recovery is not connected yet.",
+  "auth.notice.google": "Google sign-in is not connected yet.",
+  "auth.notice.submit":
+    "Authentication is not connected yet. No account action was performed.",
 
   "harvest.title": "Harvest Batches",
   "harvest.subtitle":
@@ -281,8 +315,19 @@ const en = {
   "validation.required": "This field is required.",
   "validation.email": "Enter a valid email address.",
   "validation.phone": "Enter a valid Bangladeshi phone number.",
-  "validation.passwordMin": "Password must be at least 8 characters.",
+  "validation.passwordMin": "Password must be at least 6 characters.",
+  "validation.passwordCase":
+    "Password must include at least one uppercase and one lowercase letter.",
   "validation.passwordMatch": "Passwords do not match.",
+  "validation.required.fullName": "Enter your full name.",
+  "validation.required.email": "Enter your email address.",
+  "validation.required.password": "Enter your password.",
+  "validation.required.confirmPassword": "Please confirm your password.",
+  "validation.required.phone": "Enter your phone number.",
+  "validation.required.district": "Select your district.",
+  "validation.required.farmGroupName": "Enter your farm or group name.",
+  "validation.required.terms":
+    "You must accept the Terms and Conditions to continue.",
   "validation.quantityPositive": "Quantity must be greater than zero.",
   "validation.invalidInput": "Please check the highlighted fields.",
 
@@ -306,6 +351,12 @@ const bn: Record<TranslationKey, string> = {
   "meta.about.title": "আমাদের সম্পর্কে · কৃষক বাজার",
   "meta.about.description":
     "কৃষক বাজার বাংলাদেশি চাষিদের সরাসরি ক্রেতাদের সঙ্গে যুক্ত করে — তাজা ফসল, ন্যায্য মূল্য এবং স্বচ্ছ খামার-থেকে-ঘর বাজার।",
+  "meta.login.title": "সাইন ইন · কৃষক বাজার",
+  "meta.login.description":
+    "বাংলাদেশের খামার থেকে তাজা ফসল আগাম অর্ডার করতে আপনার কৃষক বাজার অ্যাকাউন্টে সাইন ইন করুন।",
+  "meta.register.title": "নিবন্ধন · কৃষক বাজার",
+  "meta.register.description":
+    "ক্রেতা অথবা চাষি দলের অপারেটর হিসেবে আপনার কৃষক বাজার অ্যাকাউন্ট তৈরি করুন।",
 
   "brand.home": "কৃষক বাজার — হোম",
   "brand.nameFirst": "কৃষক",
@@ -494,9 +545,11 @@ const bn: Record<TranslationKey, string> = {
   "common.units.kg": "কেজি",
   "common.units.taka": "৳",
 
+  "auth.login.eyebrow": "অ্যাকাউন্ট প্রবেশ",
   "auth.login.title": "আবারও স্বাগতম",
   "auth.login.subtitle":
-    "তাজা ফসলের প্রি-অর্ডার দিতে লগ ইন করুন।",
+    "তাজা ফসলের প্রি-অর্ডার দিতে সাইন ইন করুন।",
+  "auth.register.eyebrow": "কৃষক বাজারে যোগ দিন",
   "auth.register.title": "আপনার অ্যাকাউন্ট তৈরি করুন",
   "auth.register.subtitle":
     "তাজা ফসল কিনতে বা বিক্রি করতে কৃষক বাজারে যোগ দিন।",
@@ -506,15 +559,41 @@ const bn: Record<TranslationKey, string> = {
   "auth.confirmPassword": "পাসওয়ার্ড নিশ্চিত করুন",
   "auth.fullName": "পূর্ণ নাম",
   "auth.phone": "ফোন নম্বর",
+  "auth.district": "জেলা",
+  "auth.selectDistrict": "আপনার জেলা নির্বাচন করুন",
   "auth.forgotPassword": "পাসওয়ার্ড ভুলে গেছেন?",
+  "auth.rememberMe": "আমাকে মনে রাখুন",
+  "auth.orContinueWith": "অথবা চালিয়ে যান",
+  "auth.googleSignIn": "Google দিয়ে চালিয়ে যান",
   "auth.noAccount": "অ্যাকাউন্ট নেই?",
   "auth.haveAccount": "আগে থেকেই অ্যাকাউন্ট আছে?",
-  "auth.loginAction": "লগ ইন",
-  "auth.registerAction": "নিবন্ধন",
+  "auth.loginAction": "সাইন ইন করুন",
+  "auth.registerAction": "নিবন্ধন করুন",
+  "auth.loginLink": "সাইন ইন করুন",
+  "auth.registerLink": "নিবন্ধন করুন",
   "auth.role": "অ্যাকাউন্টের ধরন",
   "auth.role.buyer": "ক্রেতা",
   "auth.role.farmer": "চাষি",
   "auth.role.operator": "অপারেটর",
+  "auth.accountType": "অ্যাকাউন্টের ধরন",
+  "auth.accountType.user": "ইউজার (ক্রেতা)",
+  "auth.accountType.userDescription":
+    "স্থানীয় খামার থেকে সরাসরি তাজা ফসল আগাম অর্ডার করুন।",
+  "auth.accountType.operator": "অপারেটর (চাষি দল)",
+  "auth.accountType.operatorDescription":
+    "খামার বা চাষি দলের ফসল পরিচালনা ও বিক্রি করুন।",
+  "auth.farmGroupName": "খামার / দলের নাম",
+  "auth.farmGroupNamePlaceholder": "আপনার খামার বা চাষি দলের নাম লিখুন",
+  "auth.farmGroupNameHelp": "অপারেটর (চাষি দল) অ্যাকাউন্টের জন্য আবশ্যক।",
+  "auth.passwordHint":
+    "কমপক্ষে ৬ অক্ষর, যার মধ্যে বড়হাতের ও ছোটহাতের অক্ষর থাকতে হবে।",
+  "auth.termsLabel": "আমি শর্তাবলি ও নীতিমালায় সম্মত।",
+  "auth.showPassword": "পাসওয়ার্ড দেখুন",
+  "auth.hidePassword": "পাসওয়ার্ড লুকান",
+  "auth.notice.forgot": "পাসওয়ার্ড পুনরুদ্ধার এখনো যুক্ত হয়নি।",
+  "auth.notice.google": "Google সাইন-ইন এখনো যুক্ত হয়নি।",
+  "auth.notice.submit":
+    "অথেন্টিকেশন এখনো যুক্ত হয়নি। কোনো অ্যাকাউন্ট কার্যক্রম সম্পন্ন হয়নি।",
 
   "harvest.title": "ফসলের ব্যাচ",
   "harvest.subtitle":
@@ -578,8 +657,19 @@ const bn: Record<TranslationKey, string> = {
   "validation.required": "এই ঘরটি পূরণ করা আবশ্যক।",
   "validation.email": "সঠিক ইমেইল ঠিকানা লিখুন।",
   "validation.phone": "সঠিক বাংলাদেশি ফোন নম্বর লিখুন।",
-  "validation.passwordMin": "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।",
+  "validation.passwordMin": "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
+  "validation.passwordCase":
+    "পাসওয়ার্ডে অন্তত একটি বড়হাতের ও একটি ছোটহাতের অক্ষর থাকতে হবে।",
   "validation.passwordMatch": "পাসওয়ার্ড দুটি মিলছে না।",
+  "validation.required.fullName": "আপনার পূর্ণ নাম লিখুন।",
+  "validation.required.email": "আপনার ইমেইল ঠিকানা লিখুন।",
+  "validation.required.password": "আপনার পাসওয়ার্ড লিখুন।",
+  "validation.required.confirmPassword": "আপনার পাসওয়ার্ড নিশ্চিত করুন।",
+  "validation.required.phone": "আপনার ফোন নম্বর লিখুন।",
+  "validation.required.district": "আপনার জেলা নির্বাচন করুন।",
+  "validation.required.farmGroupName": "আপনার খামার বা দলের নাম লিখুন।",
+  "validation.required.terms":
+    "চালিয়ে যেতে শর্তাবলি ও নীতিমালায় সম্মত হতে হবে।",
   "validation.quantityPositive": "পরিমাণ শূন্যের বেশি হতে হবে।",
   "validation.invalidInput":
     "অনুগ্রহ করে চিহ্নিত ঘরগুলো আবার যাচাই করুন।",

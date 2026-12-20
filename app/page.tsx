@@ -97,19 +97,19 @@ export default function Page() {
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="relative overflow-hidden rounded-[2rem] bg-primary p-7 text-primary-foreground shadow-xl sm:p-9">
+            <div className="relative overflow-hidden rounded-[2rem] bg-primary p-7 text-primary-foreground shadow-xl dark:bg-accent dark:text-foreground dark:ring-1 dark:ring-primary/20 sm:p-9">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full border border-primary-foreground/10"
+                className="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full border border-primary-foreground/10 dark:border-primary/15"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-10 -bottom-24 size-56 rounded-full bg-primary-foreground/10 blur-2xl"
+                className="pointer-events-none absolute -right-10 -bottom-24 size-56 rounded-full bg-primary-foreground/10 blur-2xl dark:bg-primary/10"
               />
 
-              <p className="relative flex items-center gap-2.5 text-[0.6875rem] font-medium tracking-[0.18em] text-primary-foreground/70 uppercase">
+              <p className="relative flex items-center gap-2.5 text-[0.6875rem] font-medium tracking-[0.18em] text-primary-foreground/70 uppercase dark:text-muted-foreground">
                 <Leaf
-                  className="size-4 text-primary-foreground/80"
+                  className="size-4 text-primary-foreground/80 dark:text-primary/80"
                   aria-hidden="true"
                 />
                 The Krishok Bazar way
@@ -118,18 +118,20 @@ export default function Page() {
               <p className="relative mt-14 text-3xl leading-[1.15] font-semibold tracking-[-0.03em] sm:text-[2.125rem]">
                 Know what&apos;s growing.
                 <br />
-                <span className="text-primary-foreground/70">
+                <span className="text-primary-foreground/70 dark:text-accent-foreground/75">
                   Reserve it before it&apos;s picked.
                 </span>
               </p>
 
-              <ol className="relative mt-10 space-y-4 border-t border-primary-foreground/15 pt-6 text-sm">
+              <ol className="relative mt-10 space-y-4 border-t border-primary-foreground/15 pt-6 text-sm dark:border-primary/20">
                 {steps.map((step, index) => (
                   <li key={step} className="flex items-center gap-3">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10 text-xs font-semibold text-primary-foreground">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10 text-xs font-semibold text-primary-foreground dark:bg-primary/15 dark:text-accent-foreground">
                       {index + 1}
                     </span>
-                    <span className="text-primary-foreground/85">{step}</span>
+                    <span className="text-primary-foreground/85 dark:text-foreground/85">
+                      {step}
+                    </span>
                   </li>
                 ))}
               </ol>

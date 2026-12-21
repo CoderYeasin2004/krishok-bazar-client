@@ -207,3 +207,74 @@
     transition: none;
   }
 }
+
+.auth-landscape {
+  --al-sky-top: #d7eed4;
+  --al-sky-mid: #ebf7e8;
+  --al-sky-bottom: #f7fbf4;
+  --al-sun: #ffffff;
+  --al-cloud: #ffffff;
+  --al-dots: #ffffff;
+  --al-hill-far: #d2ebce;
+  --al-hill-far-2: #e0f2dc;
+  --al-hill-mid: #b6e0b0;
+  --al-hill-mid-2: #a6d8a0;
+  --al-hill-near: #98d190;
+  --al-tree-mid: #86c283;
+  --al-tree-near: #63a56a;
+  --al-trunk: #7b9464;
+  --al-field-top: #a8dc92;
+  --al-field-bottom: #7cc476;
+  --al-field-stripe-dark: #4c9957;
+  --al-field-stripe-light: #dcf2c0;
+  --al-house: #f5efe0;
+  --al-house-shade: #e4dbc6;
+  --al-roof: #cfc0a3;
+  --al-roof-dark: #b4a284;
+  --al-window: #5b6f55;
+  --al-foreground: #6db466;
+  --al-foreground-2: #5ca759;
+  --al-foreground-3: #428f4e;
+  --al-leaf-1: #4f9f4f;
+  --al-leaf-2: #3c8b44;
+  --al-leaf-3: #82c26a;
+  background: linear-gradient(
+    to bottom,
+    var(--al-sky-top) 0%,
+    var(--al-sky-mid) 55%,
+    var(--al-sky-bottom) 100%
+  );
+}
+
+.dark .auth-landscape {
+  --al-sky-top: #06170d;
+  --al-sky-mid: #092013;
+  --al-sky-bottom: #0d2918;
+  --al-sun: #2f8f55;
+  --al-cloud: #1a4028;
+  --al-dots: #97e77d;
+  --al-hill-far: #103422;
+  --al-hill-far-2: #16402a;
+  --al-hill-mid: #1a4a30;
+  --al-hill-mid-2: #1f5536;
+  --al-hill-near: #235d3b;
+  --al-tree-mid: #24603c;
+  --al-tree-near: #31774b;
+  --al-trunk: #3c5c42;
+  --al-field-top: #2a6840;
+  --al-field-bottom: #1b4b30;
+  --al-field-stripe-dark: #0e2f1d;
+  --al-field-stripe-light: #67b377;
+  --al-house: #b8c2a8;
+  --al-house-shade: #94a48d;
+  --al-roof: #6e7d66;
+  --al-roof-dark: #56654f;
+  --al-window: #324832;
+  --al-foreground: #205a38;
+  --al-foreground-2: #1a4c2f;
+  --al-foreground-3: #143f27;
+  --al-leaf-1: #5fae62;
+  --al-leaf-2: #7ac677;
+  --al-leaf-3: #a3e08a;
+}
+

@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
 import { LanguageProvider } from "@/components/language-provider"
-import { Footer } from "@/components/layout/footer"
+import { ConditionalFooter } from "@/components/layout/conditional-footer"
 import { Navbar } from "@/components/layout/navbar"
 import { SkipLink } from "@/components/layout/skip-link"
 import { LocalizedMetadata } from "@/components/localized-metadata"
@@ -52,7 +52,7 @@ export default function RootLayout({
               <main id="main-content" className="flex-1">
                 {children}
               </main>
-              <Footer />
+              <ConditionalFooter />
             </div>
           </LanguageProvider>
         </ThemeProvider>

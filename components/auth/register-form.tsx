@@ -314,9 +314,11 @@ function RegisterForm() {
         phone: phone.trim(),
         district,
         role: requestedRole,
+
         ...(requestedRole === "operator"
-          ? { farmGroupName: farmGroupName.trim() }
+          ? { farmName: farmGroupName.trim() }
           : {}),
+
         callbackURL: getDashboardPath(requestedRole),
       })
 

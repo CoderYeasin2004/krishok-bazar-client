@@ -4,7 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { LanguageProvider } from "@/components/language-provider"
 import { ConditionalFooter } from "@/components/layout/conditional-footer"
-import { Navbar } from "@/components/layout/navbar"
+import { SiteNavbar } from "@/components/layout/site-navbar"
 import { SkipLink } from "@/components/layout/skip-link"
 import { LocalizedMetadata } from "@/components/localized-metadata"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -50,7 +50,7 @@ export default function RootLayout({
               <LocalizedMetadata />
               <SkipLink />
               <div className="flex min-h-svh flex-col">
-                <Navbar />
+                <SiteNavbar />
                 <main id="main-content" className="flex-1">
                   {children}
                 </main>

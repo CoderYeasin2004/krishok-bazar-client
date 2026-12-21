@@ -2,16 +2,20 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
+  ChevronDown,
   Home,
   Info,
+  LayoutDashboard,
   Leaf,
   LogIn,
+  LogOut,
   Menu,
   Moon,
   Sparkles,
   Sun,
+  User,
   UserPlus,
   X,
   type LucideIcon,
@@ -26,7 +30,18 @@ import { useTheme } from "next-themes"
 
 import { BrandLogo } from "@/components/brand/logo"
 import { useTranslation } from "@/components/language-provider"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   Sheet,
   SheetClose,
@@ -36,6 +51,15 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { Spinner } from "@/components/ui/spinner"
+import { toast } from "@/components/ui/toast"
+import {
+  authClient,
+  getDashboardPath,
+  normalizeRole,
+  type AuthRole,
+  type AuthSessionUser,
+} from "@/lib/auth-client"
 import { languages, type TranslationKey } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -204,11 +228,7 @@ function ThemeToggle({ className }: { className?: string }) {
         className
       )}
     >
-      <AnimatePresence
-        initial={false}
-        mode="sync"
-        custom={iconDirection}
-      >
+      <AnimatePresence initial={false} mode="sync" custom={iconDirection}>
         {isDark ? (
           <motion.span
             key="moon"
@@ -283,6 +303,219 @@ function LanguageToggle({ className }: { className?: string }) {
   )
 }
 
+const roleTranslationKeys: Record<AuthRole, TranslationKey> = {
+  user: "auth.role.user",
+  operator: "auth.role.operator",
+  admin: "auth.role.admin",
+}
+
+function UserAvatar({
+  user,
+  size = "default",
+  className,
+}: {
+  user: AuthSessionUser
+  size?: "default" | "sm" | "lg"
+  className?: string
+}) {
+  const name = user.name?.trim() || ""
+
+  return (
+    <Avatar size={size} className={cn("shrink-0", className)}>
+      {user.image ? (
+        <AvatarImage src={user.image} alt={name} referrerPolicy="no-referrer" />
+      ) : null}
+      <AvatarFallback>
+        <User className="size-[45%]" aria-hidden="true" />
+      </AvatarFallback>
+    </Avatar>
+  )
+}
+
+function ProfileSummary({
+  user,
+  role,
+  className,
+}: {
+  user: AuthSessionUser
+  role: AuthRole
+  className?: string
+}) {
+  const { t } = useTranslation()
+  const name = user.name?.trim() || t("nav.account")
+
+  return (
+    <div className={cn("flex min-w-0 items-center gap-3", className)}>
+      <UserAvatar user={user} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-foreground">{name}</p>
+        {user.email ? (
+          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+        ) : null}
+      </div>
+      <Badge variant="secondary" className="shrink-0">
+        {t(roleTranslationKeys[role])}
+      </Badge>
+    </div>
+  )
+}
+
+function useLogout(onLoggedOut?: () => void) {
+  const router = useRouter()
+  const { t } = useTranslation()
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false)
+
+  const logout = React.useCallback(async () => {
+    if (isLoggingOut) {
+      return
+    }
+
+    setIsLoggingOut(true)
+
+    try {
+      const { error } = await authClient.signOut()
+
+      if (error) {
+        toast.add({
+          type: "error",
+          title: t("toast.error"),
+          description: error.message || t("auth.error.logout"),
+        })
+        return
+      }
+
+      toast.add({
+        type: "success",
+        title: t("toast.loggedOut"),
+      })
+      onLoggedOut?.()
+      router.replace("/")
+      router.refresh()
+    } catch {
+      toast.add({
+        type: "error",
+        title: t("toast.error"),
+        description: t("toast.networkError"),
+      })
+    } finally {
+      setIsLoggingOut(false)
+    }
+  }, [isLoggingOut, onLoggedOut, router, t])
+
+  return { isLoggingOut, logout }
+}
+
+function ProfileMenu({
+  user,
+  className,
+}: {
+  user: AuthSessionUser
+  className?: string
+}) {
+  const { t } = useTranslation()
+  const role = normalizeRole(user.role)
+  const dashboardPath = getDashboardPath(role)
+  const { isLoggingOut, logout } = useLogout()
+  const name = user.name?.trim() || t("nav.account")
+
+  return (
+    <div className={cn("flex items-center", className)}>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={name}
+          className="flex h-10 items-center gap-1.5 rounded-full border border-border/70 bg-secondary/70 p-1 pr-2 text-foreground transition-colors duration-200 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/30"
+        >
+          <UserAvatar user={user} />
+          <ChevronDown
+            className="size-4 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          sideOffset={10}
+          className="w-64 rounded-2xl p-2"
+        >
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="p-2">
+              <ProfileSummary user={user} role={role} />
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            render={<Link href={dashboardPath} />}
+            className="rounded-xl px-2.5 py-2.5 text-sm font-medium"
+          >
+            <LayoutDashboard className="size-4" aria-hidden="true" />
+            {t("nav.dashboard")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            disabled={isLoggingOut}
+            onClick={() => {
+              void logout()
+            }}
+            className="rounded-xl px-2.5 py-2.5 text-sm font-medium"
+          >
+            {isLoggingOut ? (
+              <Spinner className="size-4" aria-hidden="true" />
+            ) : (
+              <LogOut className="size-4" aria-hidden="true" />
+            )}
+            {t("auth.logout")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  )
+}
+
+function MobileProfile({
+  user,
+  className,
+  onNavigate,
+}: {
+  user: AuthSessionUser
+  className?: string
+  onNavigate?: () => void
+}) {
+  const { t } = useTranslation()
+  const role = normalizeRole(user.role)
+  const dashboardPath = getDashboardPath(role)
+  const { isLoggingOut, logout } = useLogout(onNavigate)
+
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      <div className="rounded-2xl border border-border/70 bg-card p-3">
+        <ProfileSummary user={user} role={role} />
+      </div>
+      <Button
+        render={<Link href={dashboardPath} onClick={onNavigate} />}
+        className="h-11 w-full rounded-full text-sm font-medium shadow-sm shadow-primary/20"
+      >
+        <LayoutDashboard className="size-4" aria-hidden="true" />
+        {t("nav.dashboard")}
+      </Button>
+      <Button
+        variant="outline"
+        disabled={isLoggingOut}
+        aria-busy={isLoggingOut || undefined}
+        onClick={() => {
+          void logout()
+        }}
+        className="h-11 w-full rounded-full border-border bg-card text-foreground hover:bg-accent hover:text-primary dark:border-border dark:bg-card"
+      >
+        {isLoggingOut ? (
+          <Spinner className="size-4" aria-hidden="true" />
+        ) : (
+          <LogOut className="size-4" aria-hidden="true" />
+        )}
+        {t("auth.logout")}
+      </Button>
+    </div>
+  )
+}
+
 type AuthActionsProps = {
   className?: string
   stacked?: boolean
@@ -295,6 +528,36 @@ function AuthActions({
   onNavigate,
 }: AuthActionsProps) {
   const { t } = useTranslation()
+  const { data: session, isPending } = authClient.useSession()
+
+  if (isPending) {
+    return (
+      <div
+        aria-hidden="true"
+        className={cn("flex items-center gap-1.5", className)}
+      >
+        {stacked ? (
+          <div className="h-[8.5rem] w-full animate-pulse rounded-2xl bg-muted/60" />
+        ) : (
+          <div className="size-10 animate-pulse rounded-full bg-muted/60" />
+        )}
+      </div>
+    )
+  }
+
+  const user = session?.user
+
+  if (user) {
+    return stacked ? (
+      <MobileProfile
+        user={user}
+        className={className}
+        onNavigate={onNavigate}
+      />
+    ) : (
+      <ProfileMenu user={user} className={className} />
+    )
+  }
 
   return (
     <div className={cn("flex items-center gap-1.5", className)}>
@@ -494,7 +757,7 @@ function Navbar() {
           <div className="absolute -top-16 left-24 h-36 w-44 rotate-[32deg] rounded-tr-full rounded-bl-full bg-primary/10 blur-2xl dark:bg-chart-2/10" />
           <div className="absolute -top-24 -right-10 h-52 w-64 rotate-[22deg] rounded-tr-full rounded-bl-full bg-primary/15 blur-2xl dark:bg-primary/10" />
           <div className="absolute -bottom-28 left-1/2 h-40 w-[130%] -translate-x-1/2 rounded-[100%] bg-chart-2/20 blur-3xl dark:bg-primary/10" />
-          <div className="absolute -bottom-24 right-0 h-36 w-[70%] rounded-[100%] bg-primary/10 blur-3xl dark:bg-chart-2/10" />
+          <div className="absolute right-0 -bottom-24 h-36 w-[70%] rounded-[100%] bg-primary/10 blur-3xl dark:bg-chart-2/10" />
           <div className="absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-background to-transparent" />
         </div>
 
@@ -510,7 +773,7 @@ function Navbar() {
 
             <DesktopNav pathname={pathname} />
 
-            {/* Auth slot — swap AuthActions for a profile dropdown once a session is available. */}
+            {/* Auth slot — session-aware profile menu or Login/Register actions. */}
             <div className="ml-auto flex items-center gap-0.5 sm:gap-2">
               <LanguageToggle />
               <ThemeToggle />

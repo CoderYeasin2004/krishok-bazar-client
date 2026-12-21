@@ -174,12 +174,12 @@ function Ecosystem() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
-          <div className="absolute -top-24 left-1/2 h-72 w-[54rem] -translate-x-1/2 rounded-[100%] bg-chart-2/5 blur-3xl dark:bg-chart-2/10" />
+          <div className="absolute -top-24 left-1/2 h-72 w-216 -translate-x-1/2 rounded-[100%] bg-chart-2/5 blur-3xl dark:bg-chart-2/10" />
           <div className="absolute top-1/3 -left-24 size-72 rounded-full bg-chart-5/10 blur-3xl" />
           <div className="absolute -right-20 bottom-0 size-72 rounded-full bg-primary/5 blur-3xl dark:bg-primary/10" />
         </div>
 
-        <div className="mx-auto w-full max-w-[86rem] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-344 px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -268,7 +268,7 @@ function Ecosystem() {
                       variants={stageVariants}
                       className="group relative flex flex-col items-center"
                     >
-                      <div className="relative w-40 sm:w-48 lg:w-full lg:max-w-[14rem]">
+                      <div className="relative w-40 sm:w-48 lg:w-full lg:max-w-56">
                         <div
                           aria-hidden="true"
                           className="absolute inset-x-3 top-6 bottom-5 rounded-[50%] bg-chart-2/10 blur-2xl transition-opacity duration-300 group-hover:opacity-100 lg:opacity-70"

@@ -126,7 +126,7 @@ function AboutHero() {
           ))}
         </div>
 
-        <div className="relative mx-auto flex min-h-[34rem] w-full max-w-[86rem] items-center px-4 py-16 sm:px-6 sm:py-20 lg:min-h-[40rem] lg:px-8">
+        <div className="relative mx-auto flex min-h-136 w-full max-w-344 items-center px-4 py-16 sm:px-6 sm:py-20 lg:min-h-160 lg:px-8">
           <motion.div
             variants={contentVariants}
             initial="hidden"

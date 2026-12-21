@@ -52,6 +52,7 @@ const en = {
   "nav.account": "Account",
   "nav.login": "Login",
   "nav.register": "Register",
+  "nav.dashboard": "Dashboard",
 
   "footer.tagline": "From Bangladeshi farms to your family table.",
   "footer.description":
@@ -233,7 +234,9 @@ const en = {
   "auth.role": "Account type",
   "auth.role.buyer": "Buyer",
   "auth.role.farmer": "Farmer",
+  "auth.role.user": "User",
   "auth.role.operator": "Operator",
+  "auth.role.admin": "Admin",
   "auth.accountType": "Account type",
   "auth.accountType.user": "User (Buyer)",
   "auth.accountType.userDescription":
@@ -250,9 +253,13 @@ const en = {
   "auth.showPassword": "Show password",
   "auth.hidePassword": "Hide password",
   "auth.notice.forgot": "Password recovery is not connected yet.",
-  "auth.notice.google": "Google sign-in is not connected yet.",
-  "auth.notice.submit":
-    "Authentication is not connected yet. No account action was performed.",
+  "auth.error.login":
+    "Unable to sign in. Please check your details and try again.",
+  "auth.error.register":
+    "Unable to create your account. Please check your details and try again.",
+  "auth.error.google":
+    "Google sign-in could not be started. Please try again.",
+  "auth.error.logout": "Unable to log out. Please try again.",
 
   "harvest.title": "Harvest Batches",
   "harvest.subtitle":
@@ -337,6 +344,7 @@ const en = {
   "toast.deleted": "Item deleted.",
   "toast.preorderPlaced": "Your pre-order has been placed.",
   "toast.loggedIn": "Logged in successfully.",
+  "toast.registered": "Account created successfully.",
   "toast.loggedOut": "Logged out successfully.",
   "toast.networkError": "Unable to connect. Please try again.",
 } as const
@@ -387,6 +395,7 @@ const bn: Record<TranslationKey, string> = {
   "nav.account": "অ্যাকাউন্ট",
   "nav.login": "লগ ইন",
   "nav.register": "নিবন্ধন",
+  "nav.dashboard": "ড্যাশবোর্ড",
 
   "footer.tagline": "বাংলাদেশের খামার থেকে আপনার পরিবারের খাবারের টেবিলে।",
   "footer.description":
@@ -574,7 +583,9 @@ const bn: Record<TranslationKey, string> = {
   "auth.role": "অ্যাকাউন্টের ধরন",
   "auth.role.buyer": "ক্রেতা",
   "auth.role.farmer": "চাষি",
+  "auth.role.user": "ইউজার",
   "auth.role.operator": "অপারেটর",
+  "auth.role.admin": "অ্যাডমিন",
   "auth.accountType": "অ্যাকাউন্টের ধরন",
   "auth.accountType.user": "ইউজার (ক্রেতা)",
   "auth.accountType.userDescription":
@@ -591,9 +602,13 @@ const bn: Record<TranslationKey, string> = {
   "auth.showPassword": "পাসওয়ার্ড দেখুন",
   "auth.hidePassword": "পাসওয়ার্ড লুকান",
   "auth.notice.forgot": "পাসওয়ার্ড পুনরুদ্ধার এখনো যুক্ত হয়নি।",
-  "auth.notice.google": "Google সাইন-ইন এখনো যুক্ত হয়নি।",
-  "auth.notice.submit":
-    "অথেন্টিকেশন এখনো যুক্ত হয়নি। কোনো অ্যাকাউন্ট কার্যক্রম সম্পন্ন হয়নি।",
+  "auth.error.login":
+    "সাইন ইন করা যায়নি। অনুগ্রহ করে তথ্য যাচাই করে আবার চেষ্টা করুন।",
+  "auth.error.register":
+    "অ্যাকাউন্ট তৈরি করা যায়নি। অনুগ্রহ করে তথ্য যাচাই করে আবার চেষ্টা করুন।",
+  "auth.error.google":
+    "Google সাইন-ইন শুরু করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+  "auth.error.logout": "লগ আউট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
 
   "harvest.title": "ফসলের ব্যাচ",
   "harvest.subtitle":
@@ -680,6 +695,7 @@ const bn: Record<TranslationKey, string> = {
   "toast.deleted": "আইটেমটি মুছে ফেলা হয়েছে।",
   "toast.preorderPlaced": "আপনার প্রি-অর্ডার সম্পন্ন হয়েছে।",
   "toast.loggedIn": "সফলভাবে লগ ইন করেছেন।",
+  "toast.registered": "অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।",
   "toast.loggedOut": "সফলভাবে লগ আউট করেছেন।",
   "toast.networkError": "সংযোগ করা যাচ্ছে না। আবার চেষ্টা করুন।",
 }

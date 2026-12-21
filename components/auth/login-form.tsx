@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { ArrowRight, Info, Mail } from "lucide-react"
 import { AnimatePresence, MotionConfig, motion } from "motion/react"
 
@@ -11,13 +12,12 @@ import { useTranslation } from "@/components/language-provider"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
+import { toast } from "@/components/ui/toast"
+import { authClient, getDashboardPath, normalizeRole } from "@/lib/auth-client"
 import type { TranslationKey } from "@/lib/i18n"
 
 const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
@@ -28,21 +28,52 @@ type LoginErrors = {
   password?: TranslationKey
 }
 
-type Notice = "forgot" | "google" | "submit"
+type Notice = "forgot"
 
 const noticeKeys: Record<Notice, TranslationKey> = {
   forgot: "auth.notice.forgot",
-  google: "auth.notice.google",
-  submit: "auth.notice.submit",
 }
 
 function LoginForm() {
+  const router = useRouter()
   const { t } = useTranslation()
+  const { data: session, isPending } = authClient.useSession()
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [rememberMe, setRememberMe] = React.useState(false)
   const [errors, setErrors] = React.useState<LoginErrors>({})
   const [notice, setNotice] = React.useState<Notice | null>(null)
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = React.useState(false)
+  const isBusy = isSubmitting || isGoogleSubmitting
+
+  React.useEffect(() => {
+    const authStatus =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("auth")
+        : null
+
+    if (!session?.user) {
+      if (!isPending && authStatus === "error") {
+        toast.add({
+          type: "error",
+          title: t("toast.error"),
+          description: t("auth.error.google"),
+        })
+        router.replace("/login")
+      }
+      return
+    }
+
+    if (authStatus === "google") {
+      toast.add({
+        type: "success",
+        title: t("toast.loggedIn"),
+      })
+    }
+
+    router.replace(getDashboardPath(normalizeRole(session.user.role)))
+  }, [isPending, router, session, t])
 
   function clearError(field: keyof LoginErrors) {
     setErrors((current) =>
@@ -62,8 +93,12 @@ function LoginForm() {
     setNotice(null)
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (isBusy) {
+      return
+    }
 
     const nextErrors: LoginErrors = {}
 
@@ -81,14 +116,87 @@ function LoginForm() {
 
     if (nextErrors.email || nextErrors.password) {
       setNotice(null)
-      const firstInvalidId = nextErrors.email
-        ? "login-email"
-        : "login-password"
+      const firstInvalidId = nextErrors.email ? "login-email" : "login-password"
       document.getElementById(firstInvalidId)?.focus()
       return
     }
 
-    setNotice("submit")
+    setIsSubmitting(true)
+
+    try {
+      const { data, error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+        rememberMe,
+      })
+
+      if (error || !data) {
+        toast.add({
+          type: "error",
+          title: t("toast.error"),
+          description: error?.message || t("auth.error.login"),
+        })
+        return
+      }
+
+      toast.add({
+        type: "success",
+        title: t("toast.loggedIn"),
+      })
+      router.replace(getDashboardPath(normalizeRole(data.user?.role)))
+      router.refresh()
+    } catch {
+      toast.add({
+        type: "error",
+        title: t("toast.error"),
+        description: t("toast.networkError"),
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    if (isBusy) {
+      return
+    }
+
+    setIsGoogleSubmitting(true)
+
+    try {
+      const origin = window.location.origin
+      const callbackURL = new URL("/login", origin)
+      callbackURL.searchParams.set("auth", "google")
+      const errorCallbackURL = new URL("/login", origin)
+      errorCallbackURL.searchParams.set("auth", "error")
+      const { data, error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: callbackURL.toString(),
+        newUserCallbackURL: callbackURL.toString(),
+        errorCallbackURL: errorCallbackURL.toString(),
+      })
+
+      if (error) {
+        toast.add({
+          type: "error",
+          title: t("toast.error"),
+          description: error.message || t("auth.error.google"),
+        })
+        setIsGoogleSubmitting(false)
+        return
+      }
+
+      if (!data?.url) {
+        setIsGoogleSubmitting(false)
+      }
+    } catch {
+      toast.add({
+        type: "error",
+        title: t("toast.error"),
+        description: t("toast.networkError"),
+      })
+      setIsGoogleSubmitting(false)
+    }
   }
 
   return (
@@ -101,6 +209,7 @@ function LoginForm() {
         <form
           noValidate
           onSubmit={handleSubmit}
+          aria-busy={isBusy || undefined}
           className="flex flex-col gap-5"
         >
           <Field data-invalid={Boolean(errors.email)}>
@@ -120,6 +229,7 @@ function LoginForm() {
                 placeholder={t("forms.placeholders.email")}
                 value={email}
                 onChange={handleEmailChange}
+                disabled={isBusy}
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={
                   errors.email ? "login-email-error" : undefined
@@ -128,9 +238,7 @@ function LoginForm() {
               />
             </div>
             {errors.email ? (
-              <FieldError id="login-email-error">
-                {t(errors.email)}
-              </FieldError>
+              <FieldError id="login-email-error">{t(errors.email)}</FieldError>
             ) : null}
           </Field>
 
@@ -158,6 +266,7 @@ function LoginForm() {
               placeholder={t("forms.placeholders.password")}
               value={password}
               onChange={handlePasswordChange}
+              disabled={isBusy}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={
                 errors.password ? "login-password-error" : undefined
@@ -176,16 +285,24 @@ function LoginForm() {
               name="remember"
               checked={rememberMe}
               onCheckedChange={setRememberMe}
+              disabled={isBusy}
             />
             <span>{t("auth.rememberMe")}</span>
           </label>
 
           <Button
             type="submit"
+            disabled={isBusy}
+            aria-busy={isSubmitting || undefined}
             className="h-11 w-full rounded-full text-sm font-semibold shadow-sm shadow-primary/20 transition-all duration-200 motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.99]"
           >
+            {isSubmitting ? (
+              <Spinner className="size-4" aria-hidden="true" />
+            ) : null}
             {t("auth.loginAction")}
-            <ArrowRight className="size-4" aria-hidden="true" />
+            {isSubmitting ? null : (
+              <ArrowRight className="size-4" aria-hidden="true" />
+            )}
           </Button>
 
           <AnimatePresence initial={false} mode="wait">
@@ -219,7 +336,11 @@ function LoginForm() {
             <Separator className="flex-1" />
           </div>
 
-          <GoogleSignInButton onClick={() => setNotice("google")} />
+          <GoogleSignInButton
+            onClick={handleGoogleSignIn}
+            disabled={isBusy}
+            isLoading={isGoogleSubmitting}
+          />
 
           <p className="text-center text-sm text-muted-foreground">
             {t("auth.noAccount")}{" "}

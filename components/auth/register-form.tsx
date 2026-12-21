@@ -2,9 +2,9 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   ArrowRight,
-  Info,
   Mail,
   MapPin,
   Phone,
@@ -17,7 +17,6 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
 import { PasswordInput } from "@/components/auth/password-input"
 import { useTranslation } from "@/components/language-provider"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -40,6 +39,9 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
+import { toast } from "@/components/ui/toast"
+import { authClient, getDashboardPath, normalizeRole } from "@/lib/auth-client"
 import type { TranslationKey } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -61,13 +63,6 @@ type RegisterErrors = Partial<
     TranslationKey
   >
 >
-
-type Notice = "google" | "submit"
-
-const noticeKeys: Record<Notice, TranslationKey> = {
-  google: "auth.notice.google",
-  submit: "auth.notice.submit",
-}
 
 const divisions = [
   {
@@ -204,7 +199,9 @@ const fieldOrder: Array<[keyof RegisterErrors, string]> = [
 ]
 
 function RegisterForm() {
+  const router = useRouter()
   const { language, t } = useTranslation()
+  const { data: session } = authClient.useSession()
 
   const [fullName, setFullName] = React.useState("")
   const [email, setEmail] = React.useState("")
@@ -216,7 +213,17 @@ function RegisterForm() {
   const [farmGroupName, setFarmGroupName] = React.useState("")
   const [termsAccepted, setTermsAccepted] = React.useState(false)
   const [errors, setErrors] = React.useState<RegisterErrors>({})
-  const [notice, setNotice] = React.useState<Notice | null>(null)
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = React.useState(false)
+  const isBusy = isSubmitting || isGoogleSubmitting
+
+  React.useEffect(() => {
+    if (!session?.user) {
+      return
+    }
+
+    router.replace(getDashboardPath(normalizeRole(session.user.role)))
+  }, [router, session])
 
   const districtItems = React.useMemo(
     () =>
@@ -235,8 +242,12 @@ function RegisterForm() {
     )
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (isBusy) {
+      return
+    }
 
     const nextErrors: RegisterErrors = {}
 
@@ -283,7 +294,6 @@ function RegisterForm() {
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) {
-      setNotice(null)
       const firstInvalid = fieldOrder.find(([field]) => nextErrors[field])
       if (firstInvalid) {
         document.getElementById(firstInvalid[1])?.focus()
@@ -291,7 +301,98 @@ function RegisterForm() {
       return
     }
 
-    setNotice("submit")
+    const requestedRole: AccountType =
+      accountType === "operator" ? "operator" : "user"
+
+    setIsSubmitting(true)
+
+    try {
+      const { data, error } = await authClient.signUp.email({
+        name: fullName.trim(),
+        email: email.trim(),
+        password,
+        phone: phone.trim(),
+        district,
+        role: requestedRole,
+        ...(requestedRole === "operator"
+          ? { farmGroupName: farmGroupName.trim() }
+          : {}),
+        callbackURL: getDashboardPath(requestedRole),
+      })
+
+      if (error || !data) {
+        toast.add({
+          type: "error",
+          title: t("toast.error"),
+          description: error?.message || t("auth.error.register"),
+        })
+        return
+      }
+
+      toast.add({
+        type: "success",
+        title: t("toast.registered"),
+      })
+      router.replace(
+        getDashboardPath(
+          normalizeRole(
+            (data.user as { role?: unknown } | undefined)?.role ?? requestedRole
+          )
+        )
+      )
+      router.refresh()
+    } catch {
+      toast.add({
+        type: "error",
+        title: t("toast.error"),
+        description: t("toast.networkError"),
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    if (isBusy) {
+      return
+    }
+
+    setIsGoogleSubmitting(true)
+
+    try {
+      const origin = window.location.origin
+      const callbackURL = new URL("/login", origin)
+      callbackURL.searchParams.set("auth", "google")
+      const errorCallbackURL = new URL("/login", origin)
+      errorCallbackURL.searchParams.set("auth", "error")
+      const { data, error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: callbackURL.toString(),
+        newUserCallbackURL: callbackURL.toString(),
+        errorCallbackURL: errorCallbackURL.toString(),
+      })
+
+      if (error) {
+        toast.add({
+          type: "error",
+          title: t("toast.error"),
+          description: error.message || t("auth.error.google"),
+        })
+        setIsGoogleSubmitting(false)
+        return
+      }
+
+      if (!data?.url) {
+        setIsGoogleSubmitting(false)
+      }
+    } catch {
+      toast.add({
+        type: "error",
+        title: t("toast.error"),
+        description: t("toast.networkError"),
+      })
+      setIsGoogleSubmitting(false)
+    }
   }
 
   return (
@@ -304,6 +405,7 @@ function RegisterForm() {
         <form
           noValidate
           onSubmit={handleSubmit}
+          aria-busy={isBusy || undefined}
           className="flex flex-col gap-5"
         >
           <div className="grid gap-4 sm:grid-cols-2">
@@ -327,7 +429,6 @@ function RegisterForm() {
                   onChange={(event) => {
                     setFullName(event.target.value)
                     clearError("fullName")
-                    setNotice(null)
                   }}
                   aria-invalid={Boolean(errors.fullName)}
                   aria-describedby={
@@ -364,7 +465,6 @@ function RegisterForm() {
                   onChange={(event) => {
                     setEmail(event.target.value)
                     clearError("email")
-                    setNotice(null)
                   }}
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={
@@ -395,7 +495,6 @@ function RegisterForm() {
                   setPassword(event.target.value)
                   clearError("password")
                   clearError("confirmPassword")
-                  setNotice(null)
                 }}
                 aria-invalid={Boolean(errors.password)}
                 aria-describedby={
@@ -428,7 +527,6 @@ function RegisterForm() {
                 onChange={(event) => {
                   setConfirmPassword(event.target.value)
                   clearError("confirmPassword")
-                  setNotice(null)
                 }}
                 aria-invalid={Boolean(errors.confirmPassword)}
                 aria-describedby={
@@ -465,7 +563,6 @@ function RegisterForm() {
                   onChange={(event) => {
                     setPhone(event.target.value)
                     clearError("phone")
-                    setNotice(null)
                   }}
                   aria-invalid={Boolean(errors.phone)}
                   aria-describedby={
@@ -492,7 +589,6 @@ function RegisterForm() {
                 onValueChange={(value) => {
                   setDistrict(value ?? "")
                   clearError("district")
-                  setNotice(null)
                 }}
               >
                 <SelectTrigger
@@ -548,7 +644,6 @@ function RegisterForm() {
                   return
                 }
                 setAccountType(value)
-                setNotice(null)
                 if (value === "user") {
                   clearError("farmGroupName")
                 }
@@ -644,7 +739,6 @@ function RegisterForm() {
                       onChange={(event) => {
                         setFarmGroupName(event.target.value)
                         clearError("farmGroupName")
-                        setNotice(null)
                       }}
                       aria-invalid={Boolean(errors.farmGroupName)}
                       aria-describedby={
@@ -682,7 +776,6 @@ function RegisterForm() {
                 onCheckedChange={(checked) => {
                   setTermsAccepted(checked)
                   clearError("terms")
-                  setNotice(null)
                 }}
                 aria-invalid={Boolean(errors.terms)}
                 aria-describedby={
@@ -706,34 +799,18 @@ function RegisterForm() {
 
           <Button
             type="submit"
+            disabled={isBusy}
+            aria-busy={isSubmitting || undefined}
             className="h-11 w-full rounded-full text-sm font-semibold shadow-sm shadow-primary/20 transition-all duration-200 motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.99]"
           >
-            {t("auth.registerAction")}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Button>
-
-          <AnimatePresence initial={false} mode="wait">
-            {notice ? (
-              <motion.div
-                key={notice}
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.2, ease: easeOut }}
-              >
-                <Alert
-                  role="status"
-                  aria-live="polite"
-                  className="border-primary/20 bg-accent/60 text-accent-foreground"
-                >
-                  <Info className="size-4" aria-hidden="true" />
-                  <AlertDescription className="text-accent-foreground/85">
-                    {t(noticeKeys[notice])}
-                  </AlertDescription>
-                </Alert>
-              </motion.div>
+            {isSubmitting ? (
+              <Spinner className="size-4" aria-hidden="true" />
             ) : null}
-          </AnimatePresence>
+            {t("auth.registerAction")}
+            {isSubmitting ? null : (
+              <ArrowRight className="size-4" aria-hidden="true" />
+            )}
+          </Button>
 
           <div className="flex items-center gap-3">
             <Separator className="flex-1" />
@@ -743,7 +820,11 @@ function RegisterForm() {
             <Separator className="flex-1" />
           </div>
 
-          <GoogleSignInButton onClick={() => setNotice("google")} />
+          <GoogleSignInButton
+            onClick={handleGoogleSignIn}
+            disabled={isBusy}
+            isLoading={isGoogleSubmitting}
+          />
 
           <p className="text-center text-sm text-muted-foreground">
             {t("auth.haveAccount")}{" "}

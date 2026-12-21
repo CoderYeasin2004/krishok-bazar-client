@@ -8,6 +8,7 @@ import { Navbar } from "@/components/layout/navbar"
 import { SkipLink } from "@/components/layout/skip-link"
 import { LocalizedMetadata } from "@/components/localized-metadata"
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
@@ -45,15 +46,17 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <LanguageProvider>
-            <LocalizedMetadata />
-            <SkipLink />
-            <div className="flex min-h-svh flex-col">
-              <Navbar />
-              <main id="main-content" className="flex-1">
-                {children}
-              </main>
-              <ConditionalFooter />
-            </div>
+            <Toaster>
+              <LocalizedMetadata />
+              <SkipLink />
+              <div className="flex min-h-svh flex-col">
+                <Navbar />
+                <main id="main-content" className="flex-1">
+                  {children}
+                </main>
+                <ConditionalFooter />
+              </div>
+            </Toaster>
           </LanguageProvider>
         </ThemeProvider>
       </body>

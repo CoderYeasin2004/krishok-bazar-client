@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Pencil,
   Sparkles,
   Sun,
   User,
@@ -448,6 +449,13 @@ function ProfileMenu({
           >
             <LayoutDashboard className="size-4" aria-hidden="true" />
             {t("nav.dashboard")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            render={<Link href="/dashboard/profile" />}
+            className="rounded-xl px-2.5 py-2.5 text-sm font-medium"
+          >
+            <Pencil className="size-4" aria-hidden="true" />
+            {t("nav.editProfile")}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"

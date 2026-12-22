@@ -4,13 +4,24 @@ import type {
   CropStatus,
 } from "@/lib/types/admin-crops"
 
+const cropCategoryLabels: Record<CropCategory, string> = {
+  vegetable: "Vegetable",
+  fruit: "Fruit",
+  grain: "Rice & Grain",
+  spice: "Spice",
+  pulse: "Pulse",
+  fish: "Fish",
+  dairy: "Honey & Dairy",
+  other: "Other",
+}
+
 const cropCategoryOptions: { value: CropCategory; label: string }[] = [
-  { value: "vegetable", label: "Vegetable" },
-  { value: "fruit", label: "Fruit" },
-  { value: "grain", label: "Grain" },
-  { value: "spice", label: "Spice" },
-  { value: "pulse", label: "Pulse" },
-  { value: "other", label: "Other" },
+  { value: "vegetable", label: cropCategoryLabels.vegetable },
+  { value: "fruit", label: cropCategoryLabels.fruit },
+  { value: "grain", label: cropCategoryLabels.grain },
+  { value: "spice", label: cropCategoryLabels.spice },
+  { value: "fish", label: cropCategoryLabels.fish },
+  { value: "dairy", label: cropCategoryLabels.dairy },
 ]
 
 const cropSeasonOptions: { value: CropSeason; label: string }[] = [
@@ -19,10 +30,6 @@ const cropSeasonOptions: { value: CropSeason; label: string }[] = [
   { value: "winter", label: "Winter" },
   { value: "all-year", label: "All Year" },
 ]
-
-const cropCategoryLabels = Object.fromEntries(
-  cropCategoryOptions.map((option) => [option.value, option.label])
-) as Record<CropCategory, string>
 
 const cropSeasonLabels = Object.fromEntries(
   cropSeasonOptions.map((option) => [option.value, option.label])

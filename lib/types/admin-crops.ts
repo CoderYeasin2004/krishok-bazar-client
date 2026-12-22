@@ -3,7 +3,14 @@
  */
 
 export type CropCategory =
-  "vegetable" | "fruit" | "grain" | "spice" | "pulse" | "other"
+  | "vegetable"
+  | "fruit"
+  | "grain"
+  | "spice"
+  | "pulse"
+  | "fish"
+  | "dairy"
+  | "other"
 
 export type CropCategoryFilter = "all" | CropCategory
 
@@ -42,7 +49,6 @@ export type AdminCropsManagementProps = {
   error?: string | null
   /**
    * Called after the admin submits the Add Crop form.
-   * The UI is intentionally not wired to an API yet.
    */
   onCreateCrop?: (values: CropFormValues) => void | Promise<void>
   /** Called after the admin submits the Edit Crop form. */
@@ -57,6 +63,52 @@ export type AdminCropsManagementProps = {
     crop: AdminCrop,
     nextStatus: CropStatus
   ) => void | Promise<void>
+}
+
+/** Raw crop shape returned by the backend crops API. */
+export type AdminCropApiDto = {
+  _id?: string
+  id?: string
+  name?: string | null
+  category?: string | null
+  image?: string | null
+  season?: string | null
+  description?: string | null
+  isActive?: boolean | null
+  createdAt?: string | null
+  updatedAt?: string | null
+}
+
+export type CropApiCategory =
+  | "Fruit"
+  | "Vegetable"
+  | "Rice & Grain"
+  | "Fish"
+  | "Honey & Dairy"
+  | "Spice"
+
+export type AdminCropsApiResponse = {
+  success: boolean
+  message?: string
+  data: AdminCropApiDto[]
+}
+
+export type AdminCropApiResponse = {
+  success: boolean
+  message?: string
+  data: AdminCropApiDto
+}
+
+export type AdminCropPayload = {
+  name: string
+  category: CropApiCategory
+  image: string
+  season: string
+  description: string
+}
+
+export type AdminCropStatusPayload = {
+  isActive: boolean
 }
 
 export type CropsToolbarProps = {

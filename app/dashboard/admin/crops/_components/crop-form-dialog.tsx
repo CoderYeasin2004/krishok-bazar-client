@@ -93,16 +93,27 @@ function CropFormBody({
 
     const name = values.name.trim()
     const imageUrl = values.imageUrl.trim()
+    const description = values.description.trim()
 
     if (!name) {
       setValidationError("Crop name is required.")
       return
     }
 
-    if (imageUrl && !isValidImageUrl(imageUrl)) {
+    if (!imageUrl) {
+      setValidationError("Image URL is required.")
+      return
+    }
+
+    if (!isValidImageUrl(imageUrl)) {
       setValidationError(
         "Enter a valid image URL starting with http:// or https://."
       )
+      return
+    }
+
+    if (!description) {
+      setValidationError("Description is required.")
       return
     }
 
@@ -112,7 +123,7 @@ function CropFormBody({
       category: values.category,
       imageUrl,
       season: values.season,
-      description: values.description.trim(),
+      description,
     })
   }
 
@@ -199,10 +210,11 @@ function CropFormBody({
             onChange={(event) => updateField("imageUrl", event.target.value)}
             placeholder="https://example.com/crop.jpg"
             disabled={isSubmitting}
+            required
             className={formFieldClassName}
           />
           <p className="text-xs text-muted-foreground">
-            Optional. Use a direct link to a square crop photo.
+            Use a direct link to a square crop photo.
           </p>
         </div>
 
@@ -214,6 +226,7 @@ function CropFormBody({
             onChange={(event) => updateField("description", event.target.value)}
             placeholder="Short description of the crop, taste or growing region."
             disabled={isSubmitting}
+            required
             rows={3}
             className="min-h-24 rounded-xl border-border/70 bg-background text-sm shadow-xs"
           />

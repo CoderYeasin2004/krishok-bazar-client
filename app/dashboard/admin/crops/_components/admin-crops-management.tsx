@@ -312,8 +312,7 @@ function AdminCropsManagement({
                     No crops yet
                   </EmptyTitle>
                   <EmptyDescription>
-                    Crops added to the catalog will appear here once the crops
-                    API is connected.
+                    Crops added to the catalog will appear here.
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>

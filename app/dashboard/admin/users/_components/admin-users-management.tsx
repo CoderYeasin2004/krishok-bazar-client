@@ -219,8 +219,8 @@ function AdminUsersManagement({
                     No users yet
                   </EmptyTitle>
                   <EmptyDescription>
-                    Registered users will appear here once the users API is
-                    connected.
+                    Registered users will appear here once accounts are
+                    created.
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>

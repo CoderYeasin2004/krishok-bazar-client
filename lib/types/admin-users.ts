@@ -27,14 +27,54 @@ export type AdminUsersManagementProps = {
   isLoading?: boolean
   /** Human-readable message rendered when loading users fails. */
   error?: string | null
-  /**
-   * Called after the admin confirms a Verify or Unverify action.
-   * The UI is intentionally not wired to an API yet.
-   */
+  /** Called after the admin confirms a Verify or Unverify action. */
   onVerifyChange?: (
     user: AdminUser,
     nextVerified: boolean
   ) => void | Promise<void>
+}
+
+/** Raw user shape returned by the backend users API. */
+export type AdminUserApiDto = {
+  id: string
+  name?: string | null
+  email?: string | null
+  image?: string | null
+  role?: string | null
+  district?: string | null
+  createdAt?: string | null
+  isVerified?: boolean | null
+}
+
+export type AdminUsersQuery = {
+  page?: number
+  limit?: number
+  role?: UserRole
+}
+
+export type AdminUsersMeta = {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+export type AdminUsersApiResponse = {
+  success: boolean
+  message?: string
+  data: AdminUserApiDto[]
+  meta?: AdminUsersMeta
+}
+
+export type AdminUserApiResponse = {
+  success: boolean
+  message?: string
+  data: AdminUserApiDto
+}
+
+export type AdminUsersResult = {
+  users: AdminUser[]
+  meta: AdminUsersMeta
 }
 
 export type UsersToolbarProps = {

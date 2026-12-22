@@ -53,6 +53,7 @@ const en = {
   "nav.login": "Login",
   "nav.register": "Register",
   "nav.dashboard": "Dashboard",
+  "nav.editProfile": "Edit Profile",
 
   "footer.tagline": "From Bangladeshi farms to your family table.",
   "footer.description":
@@ -396,6 +397,7 @@ const bn: Record<TranslationKey, string> = {
   "nav.login": "লগ ইন",
   "nav.register": "নিবন্ধন",
   "nav.dashboard": "ড্যাশবোর্ড",
+  "nav.editProfile": "প্রোফাইল সম্পাদনা করুন",
 
   "footer.tagline": "বাংলাদেশের খামার থেকে আপনার পরিবারের খাবারের টেবিলে।",
   "footer.description":

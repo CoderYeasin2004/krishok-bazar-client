@@ -1,11 +1,9 @@
-
 "use client"
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import type { ElementType } from "react"
 import {
-  CalendarDays,
   ChevronDown,
   Eye,
   Filter,
@@ -13,9 +11,11 @@ import {
   Package,
   Pencil,
   Plus,
+  RotateCcw,
   Search,
   ShoppingBasket,
   Trash2,
+  TriangleAlert,
   Truck,
   Wheat,
 } from "lucide-react"
@@ -27,34 +27,16 @@ import type {
   OperatorMyBatchesProps,
 } from "@/lib/types/operator-my-batches"
 
-const statusStyles: Record<OperatorBatchStatus, string> = {
-  open: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-  dispatched: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
-  delivered: "bg-violet-500/10 text-violet-700 dark:text-violet-400",
-  cancelled: "bg-red-500/10 text-red-700 dark:text-red-400",
-}
-
+import {
+  formatBatchDate,
+  formatBatchPrice,
+  getOperatorBatchDisplayStatus,
+  operatorBatchStatusLabels,
+  operatorBatchStatusStyles,
+} from "./batch-options"
 
 const inputClass =
   "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
-
-function formatDate(date: string) {
-  if (!date) return "—"
-
-  const parsedDate = new Date(date)
-
-  if (Number.isNaN(parsedDate.getTime())) return "—"
-
-  return parsedDate.toLocaleDateString("en-BD", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  })
-}
-
-function formatPrice(price: number) {
-  return `৳${price.toLocaleString("en-BD")}`
-}
 
 function StatusBadge({
   status,
@@ -64,32 +46,20 @@ function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold capitalize",
-        statusStyles[status],
+        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold",
+        operatorBatchStatusStyles[status],
       )}
     >
       <span className="size-1.5 rounded-full bg-current" />
-      {status}
+      {operatorBatchStatusLabels[status]}
     </span>
   )
 }
 
-function BatchImage({
-  batch,
-}: {
-  batch: OperatorBatch
-}) {
+function BatchImage() {
   return (
     <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10">
-      {batch.image ? (
-        <img
-          src={batch.image}
-          alt={batch.cropName}
-          className="size-full object-cover"
-        />
-      ) : (
-        <Leaf className="size-5 text-primary" />
-      )}
+      <Leaf className="size-5 text-primary" />
     </div>
   )
 }
@@ -133,17 +103,17 @@ function BatchActions({
 }: {
   batch: OperatorBatch
   onEdit?: (batch: OperatorBatch) => void
-  onDelete?: (batchId: string) => void
+  onDelete?: (batch: OperatorBatch) => void
 }) {
   return (
     <div className="flex items-center justify-end gap-1">
       <Link
         href={`/dashboard/operator/my-batches/${batch._id}`}
-        title="View Orders"
+        title="View Details"
         className="inline-flex size-9 items-center justify-center rounded-lg transition-colors hover:bg-accent"
       >
         <Eye className="size-4" />
-        <span className="sr-only">View Orders</span>
+        <span className="sr-only">View Details</span>
       </Link>
 
       <button
@@ -161,7 +131,7 @@ function BatchActions({
         type="button"
         title="Delete Batch"
         disabled={!onDelete}
-        onClick={() => onDelete?.(batch._id)}
+        onClick={() => onDelete?.(batch)}
         className="inline-flex size-9 items-center justify-center rounded-lg text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Trash2 className="size-4" />
@@ -175,28 +145,24 @@ function BatchRow({
   batch,
   onEdit,
   onDelete,
-  onStatusChange,
 }: {
   batch: OperatorBatch
   onEdit?: (batch: OperatorBatch) => void
-  onDelete?: (batchId: string) => void
-  onStatusChange?: (
-    batchId: string,
-    status: OperatorBatchStatus,
-  ) => void
+  onDelete?: (batch: OperatorBatch) => void
 }) {
-  const isSoldOut = batch.availableKg <= 0
+  const displayStatus = getOperatorBatchDisplayStatus(batch)
+  const soldKg = Math.max(0, batch.totalKg - batch.availableKg)
 
   return (
     <tr className="border-b last:border-0 transition-colors hover:bg-muted/30">
       <td className="px-5 py-4">
         <div className="flex min-w-56 items-center gap-3">
-          <BatchImage batch={batch} />
+          <BatchImage />
 
           <div className="min-w-0">
-            <p className="font-medium">{batch.cropName}</p>
+            <p className="font-medium">{batch.cropName || "—"}</p>
             <p className="mt-1 max-w-52 truncate text-xs text-muted-foreground">
-              {batch.title}
+              {batch.category || "—"}
             </p>
           </div>
         </div>
@@ -204,7 +170,7 @@ function BatchRow({
 
       <td className="whitespace-nowrap px-5 py-4">
         <p className="font-medium">
-          {(batch.totalKg - batch.availableKg).toLocaleString("en-BD")} kg sold
+          {soldKg.toLocaleString("en-BD")} kg sold
         </p>
 
         <p className="mt-1 text-xs text-muted-foreground">
@@ -213,66 +179,18 @@ function BatchRow({
       </td>
 
       <td className="whitespace-nowrap px-5 py-4 font-medium">
-        {formatPrice(batch.pricePerKg)}
+        {formatBatchPrice(batch.pricePerKg)}
         <span className="text-xs font-normal text-muted-foreground">
           {" "}/ kg
         </span>
       </td>
 
       <td className="whitespace-nowrap px-5 py-4 text-sm text-muted-foreground">
-        {formatDate(batch.harvestDate)}
+        {formatBatchDate(batch.harvestDate)}
       </td>
 
       <td className="px-5 py-4">
-        <div className="flex flex-col items-start gap-2">
-          {isSoldOut ? (
-            <span className="rounded-full bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-700 dark:text-orange-400">
-              Sold Out
-            </span>
-          ) : (
-            <StatusBadge status={batch.status} />
-          )}
-
-          {onStatusChange && !isSoldOut && (
-            <>
-              {batch.status === "open" && (
-                <div className="flex flex-wrap gap-1">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onStatusChange(batch._id, "dispatched")
-                    }
-                    className="text-xs font-medium text-blue-600 hover:underline"
-                  >
-                    Mark Dispatched
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onStatusChange(batch._id, "cancelled")
-                    }
-                    className="text-xs font-medium text-destructive hover:underline"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              )}
-
-              {batch.status === "dispatched" && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onStatusChange(batch._id, "delivered")
-                  }
-                  className="text-xs font-medium text-violet-600 hover:underline"
-                >
-                  Mark Delivered
-                </button>
-              )}
-            </>
-          )}
-        </div>
+        <StatusBadge status={displayStatus} />
       </td>
 
       <td className="px-5 py-4">
@@ -288,32 +206,30 @@ function BatchRow({
 
 function BatchCard({
   batch,
+  onEdit,
+  onDelete,
 }: {
   batch: OperatorBatch
+  onEdit?: (batch: OperatorBatch) => void
+  onDelete?: (batch: OperatorBatch) => void
 }) {
-  const isSoldOut = batch.availableKg <= 0
-  const soldKg = batch.totalKg - batch.availableKg
+  const displayStatus = getOperatorBatchDisplayStatus(batch)
+  const soldKg = Math.max(0, batch.totalKg - batch.availableKg)
 
   return (
     <div className="rounded-xl border bg-card p-4">
       <div className="flex items-start gap-3">
-        <BatchImage batch={batch} />
+        <BatchImage />
 
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{batch.cropName}</p>
+          <p className="font-semibold">{batch.cropName || "—"}</p>
 
           <p className="mt-1 truncate text-xs text-muted-foreground">
-            {batch.title}
+            {batch.category || "—"}
           </p>
 
           <div className="mt-2">
-            {isSoldOut ? (
-              <span className="rounded-full bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-700 dark:text-orange-400">
-                Sold Out
-              </span>
-            ) : (
-              <StatusBadge status={batch.status} />
-            )}
+            <StatusBadge status={displayStatus} />
           </div>
         </div>
       </div>
@@ -336,30 +252,54 @@ function BatchCard({
         <div>
           <p className="text-xs text-muted-foreground">Price / KG</p>
           <p className="mt-1 text-sm font-semibold">
-            {formatPrice(batch.pricePerKg)}
+            {formatBatchPrice(batch.pricePerKg)}
           </p>
         </div>
 
         <div>
           <p className="text-xs text-muted-foreground">Harvest Date</p>
           <p className="mt-1 text-sm font-medium">
-            {formatDate(batch.harvestDate)}
+            {formatBatchDate(batch.harvestDate)}
           </p>
         </div>
 
         <div className="col-span-2">
-          <p className="text-xs text-muted-foreground">District</p>
-          <p className="mt-1 text-sm font-medium">{batch.district}</p>
+          <p className="text-xs text-muted-foreground">Farm</p>
+          <p className="mt-1 text-sm font-medium">{batch.farmName || "—"}</p>
         </div>
       </div>
 
-      <Link
-        href={`/dashboard/operator/my-batches/${batch._id}`}
-        className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors hover:bg-accent"
-      >
-        <Eye className="size-4" />
-        View Orders
-      </Link>
+      <div className="mt-3 flex items-center gap-2">
+        <Link
+          href={`/dashboard/operator/my-batches/${batch._id}`}
+          className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors hover:bg-accent"
+        >
+          <Eye className="size-4" />
+          View Details
+        </Link>
+
+        <button
+          type="button"
+          title="Edit Batch"
+          disabled={!onEdit || batch.status !== "open"}
+          onClick={() => onEdit?.(batch)}
+          className="inline-flex size-10 items-center justify-center rounded-lg border transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Pencil className="size-4" />
+          <span className="sr-only">Edit Batch</span>
+        </button>
+
+        <button
+          type="button"
+          title="Delete Batch"
+          disabled={!onDelete}
+          onClick={() => onDelete?.(batch)}
+          className="inline-flex size-10 items-center justify-center rounded-lg border text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Trash2 className="size-4" />
+          <span className="sr-only">Delete Batch</span>
+        </button>
+      </div>
     </div>
   )
 }
@@ -402,49 +342,84 @@ function EmptyState({
   )
 }
 
+function ErrorState({
+  message,
+  onRetry,
+}: {
+  message: string
+  onRetry?: () => void
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center px-5 py-16 text-center">
+      <div className="mb-4 flex size-16 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+        <TriangleAlert className="size-7" />
+      </div>
+
+      <h3 className="text-lg font-semibold">Unable to load batches</h3>
+
+      <p className="mt-2 max-w-sm text-sm text-muted-foreground">{message}</p>
+
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors hover:bg-accent"
+        >
+          <RotateCcw className="size-4" />
+          Try again
+        </button>
+      )}
+    </div>
+  )
+}
+
 export function OperatorMyBatches({
   batches = [],
   isLoading = false,
   error = null,
+  onRetry,
   onEdit,
   onDelete,
-  onStatusChange,
 }: OperatorMyBatchesProps) {
   const [search, setSearch] = useState("")
-  const [statusFilter, setStatusFilter] = useState("all")
+  const [statusFilter, setStatusFilter] =
+    useState<OperatorBatchStatus | "all">("all")
+
+  const allBatches = useMemo(() => batches ?? [], [batches])
 
   const filteredBatches = useMemo(() => {
     const query = search.trim().toLowerCase()
 
-    return batches.filter((batch) => {
-      const matchesSearch =
-        batch.cropName.toLowerCase().includes(query) ||
-        batch.title.toLowerCase().includes(query) ||
-        batch.district.toLowerCase().includes(query)
+    return allBatches.filter((batch) => {
+      const searchable = [
+        batch.cropName,
+        batch.category,
+        batch.farmName ?? "",
+      ].join(" ").toLowerCase()
 
+      const matchesSearch = !query || searchable.includes(query)
       const matchesStatus =
         statusFilter === "all" ||
-        (statusFilter === "sold_out"
-          ? batch.availableKg <= 0
-          : batch.status === statusFilter)
+        getOperatorBatchDisplayStatus(batch) === statusFilter
 
       return matchesSearch && matchesStatus
     })
-  }, [batches, search, statusFilter])
+  }, [allBatches, search, statusFilter])
 
-  const openCount = batches.filter(
-    (batch) => batch.status === "open" && batch.availableKg > 0,
+  const openCount = allBatches.filter(
+    (batch) => getOperatorBatchDisplayStatus(batch) === "open"
   ).length
 
-  const dispatchedCount = batches.filter(
-    (batch) => batch.status === "dispatched",
+  const closedCount = allBatches.filter(
+    (batch) => getOperatorBatchDisplayStatus(batch) === "closed"
   ).length
 
-  const deliveredCount = batches.filter(
-    (batch) => batch.status === "delivered",
+  const soldOutCount = allBatches.filter(
+    (batch) => getOperatorBatchDisplayStatus(batch) === "sold_out"
   ).length
 
   const hasFilter = search.trim() !== "" || statusFilter !== "all"
+  const hasBatches = allBatches.length > 0
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-7 pb-10">
@@ -480,7 +455,7 @@ export function OperatorMyBatches({
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           title="Total Batches"
-          value={batches.length}
+          value={allBatches.length}
           icon={Package}
           description="All created batches"
         />
@@ -493,17 +468,17 @@ export function OperatorMyBatches({
         />
 
         <SummaryCard
-          title="Dispatched"
-          value={dispatchedCount}
+          title="Closed"
+          value={closedCount}
           icon={Truck}
-          description="Currently dispatched"
+          description="Closed batches"
         />
 
         <SummaryCard
-          title="Delivered"
-          value={deliveredCount}
-          icon={CalendarDays}
-          description="Successfully delivered"
+          title="Sold Out"
+          value={soldOutCount}
+          icon={Wheat}
+          description="No quantity remaining"
         />
       </div>
 
@@ -536,7 +511,11 @@ export function OperatorMyBatches({
 
               <select
                 value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
+                onChange={(event) =>
+                  setStatusFilter(
+                    event.target.value as OperatorBatchStatus | "all"
+                  )
+                }
                 className={cn(
                   inputClass,
                   "appearance-none pl-9 pr-9 sm:w-40",
@@ -544,9 +523,7 @@ export function OperatorMyBatches({
               >
                 <option value="all">All Status</option>
                 <option value="open">Open</option>
-                <option value="dispatched">Dispatched</option>
-                <option value="delivered">Delivered</option>
-                <option value="cancelled">Cancelled</option>
+                <option value="closed">Closed</option>
                 <option value="sold_out">Sold Out</option>
               </select>
 
@@ -556,8 +533,11 @@ export function OperatorMyBatches({
         </div>
 
         {/* Error */}
-        {error && (
-          <div className="m-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+        {error && hasBatches && (
+          <div
+            role="alert"
+            className="m-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive"
+          >
             {error}
           </div>
         )}
@@ -572,6 +552,8 @@ export function OperatorMyBatches({
               />
             ))}
           </div>
+        ) : error && !hasBatches ? (
+          <ErrorState message={error} onRetry={onRetry} />
         ) : filteredBatches.length === 0 ? (
           <EmptyState hasFilter={hasFilter} />
         ) : (
@@ -609,7 +591,6 @@ export function OperatorMyBatches({
                       batch={batch}
                       onEdit={onEdit}
                       onDelete={onDelete}
-                      onStatusChange={onStatusChange}
                     />
                   ))}
                 </tbody>
@@ -622,12 +603,14 @@ export function OperatorMyBatches({
                 <BatchCard
                   key={batch._id}
                   batch={batch}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
                 />
               ))}
             </div>
 
             <div className="border-t px-5 py-4 text-sm text-muted-foreground">
-              Showing {filteredBatches.length} of {batches.length} batches
+              Showing {filteredBatches.length} of {allBatches.length} batches
             </div>
           </>
         )}

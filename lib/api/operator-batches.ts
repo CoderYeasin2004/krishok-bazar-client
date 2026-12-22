@@ -1,0 +1,61 @@
+import { apiRequest } from "@/lib/core/http"
+import type {
+  CreateBatchPayload,
+  OperatorBatchApiResponse,
+  OperatorBatchesApiResponse,
+  UpdateBatchPayload,
+} from "@/lib/types/operator-my-batches"
+
+const BATCHES_PATH = "/api/v1/batches"
+
+function fetchOperatorBatches() {
+  return apiRequest<OperatorBatchesApiResponse>(BATCHES_PATH, {
+    method: "GET",
+  })
+}
+
+function fetchOperatorBatchById(id: string) {
+  return apiRequest<OperatorBatchApiResponse>(
+    `${BATCHES_PATH}/${encodeURIComponent(id)}`,
+    {
+      method: "GET",
+    }
+  )
+}
+
+function requestCreateOperatorBatch(payload: CreateBatchPayload) {
+  return apiRequest<OperatorBatchApiResponse>(BATCHES_PATH, {
+    method: "POST",
+    json: payload,
+  })
+}
+
+function requestUpdateOperatorBatch(
+  id: string,
+  payload: UpdateBatchPayload
+) {
+  return apiRequest<OperatorBatchApiResponse>(
+    `${BATCHES_PATH}/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      json: payload,
+    }
+  )
+}
+
+function requestDeleteOperatorBatch(id: string) {
+  return apiRequest<OperatorBatchApiResponse>(
+    `${BATCHES_PATH}/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    }
+  )
+}
+
+export {
+  fetchOperatorBatches,
+  fetchOperatorBatchById,
+  requestCreateOperatorBatch,
+  requestUpdateOperatorBatch,
+  requestDeleteOperatorBatch,
+}

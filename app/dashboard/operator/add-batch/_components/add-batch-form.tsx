@@ -1,17 +1,16 @@
-
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useMemo, useState, type FormEvent } from "react"
 import {
-  ImagePlus,
   Info,
   Leaf,
+  Loader2,
   MapPin,
   Package,
   RotateCcw,
   Save,
   Sprout,
-  Truck,
+  TriangleAlert,
   UserRound,
   Wallet,
   Weight,
@@ -19,38 +18,16 @@ import {
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import type { AddBatchFormData } from "@/lib/types/operator-add-batch"
-
-const districts = [
-  "Bagerhat", "Bandarban", "Barguna", "Barishal", "Bhola",
-  "Bogura", "Brahmanbaria", "Chandpur", "Chapainawabganj",
-  "Chattogram", "Chuadanga", "Cox's Bazar", "Cumilla",
-  "Dhaka", "Dinajpur", "Faridpur", "Feni", "Gaibandha",
-  "Gazipur", "Gopalganj", "Habiganj", "Jamalpur",
-  "Jashore", "Jhalokati", "Jhenaidah", "Joypurhat",
-  "Khagrachhari", "Khulna", "Kishoreganj", "Kurigram",
-  "Kushtia", "Lakshmipur", "Lalmonirhat", "Madaripur",
-  "Magura", "Manikganj", "Meherpur", "Moulvibazar",
-  "Munshiganj", "Mymensingh", "Naogaon", "Narail",
-  "Narayanganj", "Narsingdi", "Natore", "Netrokona",
-  "Nilphamari", "Noakhali", "Pabna", "Panchagarh",
-  "Patuakhali", "Pirojpur", "Rajbari", "Rajshahi",
-  "Rangamati", "Rangpur", "Satkhira", "Shariatpur",
-  "Sherpur", "Sirajganj", "Sunamganj", "Sylhet",
-  "Tangail", "Thakurgaon",
-]
+import type {
+  AddBatchFormData,
+  AddBatchFormProps,
+} from "@/lib/types/operator-add-batch"
 
 const initialForm: AddBatchFormData = {
-  crop: "",
-  title: "",
-  description: "",
-  district: "",
+  cropId: "",
   harvestDate: "",
   totalKg: "",
   pricePerKg: "",
-  minOrderKg: "",
-  deliveryCharge: "",
-  imageUrl: "",
 }
 
 type FormSectionProps = {
@@ -111,13 +88,23 @@ function Field({ label, required, hint, children }: FieldProps) {
 }
 
 const inputClass =
-  "h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
+  "h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-60"
 
-const textareaClass =
-  "min-h-28 w-full resize-y rounded-lg border border-input bg-background px-3 py-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
-
-export function AddBatchForm() {
+export function AddBatchForm({
+  crops = [],
+  isLoadingCrops = false,
+  cropsError = null,
+  onRetryCrops,
+  onSubmit,
+}: AddBatchFormProps) {
   const [form, setForm] = useState<AddBatchFormData>(initialForm)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+
+  const selectedCrop = useMemo(
+    () => crops.find((crop) => crop.id === form.cropId) ?? null,
+    [crops, form.cropId]
+  )
 
   const updateField = (
     field: keyof AddBatchFormData,
@@ -127,15 +114,74 @@ export function AddBatchForm() {
       ...previous,
       [field]: value,
     }))
+    setSubmitError(null)
   }
 
   const handleReset = () => {
+    if (isSubmitting) {
+      return
+    }
+
     setForm(initialForm)
+    setSubmitError(null)
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+
+    if (isSubmitting) {
+      return
+    }
+
+    if (!form.cropId.trim()) {
+      setSubmitError("Please select a crop.")
+      return
+    }
+
+    const totalKg = Number(form.totalKg)
+    const pricePerKg = Number(form.pricePerKg)
+
+    if (!Number.isFinite(totalKg) || totalKg <= 0) {
+      setSubmitError("Total quantity must be a positive number.")
+      return
+    }
+
+    if (!Number.isFinite(pricePerKg) || pricePerKg <= 0) {
+      setSubmitError("Price per kg must be a positive number.")
+      return
+    }
+
+    if (!form.harvestDate.trim()) {
+      setSubmitError("Please enter a harvest date.")
+      return
+    }
+
+    setIsSubmitting(true)
+    setSubmitError(null)
+
+    try {
+      if (!onSubmit) {
+        throw new Error("Batch creation is not available right now.")
+      }
+
+      await onSubmit(form)
+      setForm(initialForm)
+    } catch (caughtError) {
+      setSubmitError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Unable to create batch."
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
+
+  const isSubmitDisabled =
+    isSubmitting ||
+    isLoadingCrops ||
+    crops.length === 0 ||
+    !form.cropId
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-7 pb-10">
@@ -162,6 +208,7 @@ export function AddBatchForm() {
           type="button"
           variant="outline"
           onClick={handleReset}
+          disabled={isSubmitting}
           className="w-fit gap-2"
         >
           <RotateCcw className="size-4" />
@@ -186,102 +233,122 @@ export function AddBatchForm() {
         {/* Crop Information */}
         <FormSection
           title="Crop Information"
-          description="Basic information about the crop you want to sell."
+          description="Choose the crop you want to sell from the active catalog."
           icon={Leaf}
         >
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Crop Category" required hint="Crop options will be loaded from the server later.">
-              <select
-                required
-                value={form.crop}
-                onChange={(event) => updateField("crop", event.target.value)}
-                className={cn(inputClass, "text-muted-foreground")}
-              >
-                <option value="">Select a crop</option>
-              </select>
-            </Field>
-
-            <Field label="Batch Title" required>
-              <input
-                required
-                value={form.title}
-                onChange={(event) => updateField("title", event.target.value)}
-                placeholder="e.g. Fresh Premium Miniket Rice"
-                className={inputClass}
-              />
-            </Field>
-          </div>
-
-          <Field label="Description" required>
-            <textarea
-              required
-              value={form.description}
-              onChange={(event) => updateField("description", event.target.value)}
-              placeholder="Describe your crop quality, farming method and other details..."
-              className={textareaClass}
-            />
-          </Field>
-
           <Field
-            label="Crop Image URL"
-            hint="Paste a publicly accessible image URL. Image upload can be integrated later."
+            label="Crop"
+            required
+            hint="Only active crops from the catalog can be selected."
           >
-            <div className="relative">
-              <ImagePlus className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="url"
-                value={form.imageUrl}
-                onChange={(event) => updateField("imageUrl", event.target.value)}
-                placeholder="https://example.com/crop-image.jpg"
-                className={cn(inputClass, "pl-10")}
-              />
-            </div>
+            <select
+              required
+              value={form.cropId}
+              disabled={isSubmitting || isLoadingCrops || crops.length === 0}
+              onChange={(event) => updateField("cropId", event.target.value)}
+              className={cn(
+                inputClass,
+                !form.cropId && "text-muted-foreground"
+              )}
+            >
+              <option value="">
+                {isLoadingCrops
+                  ? "Loading crops..."
+                  : crops.length === 0
+                    ? "No active crops available"
+                    : "Select a crop"}
+              </option>
+
+              {crops.map((crop) => (
+                <option key={crop.id} value={crop.id}>
+                  {crop.name} ({crop.category})
+                </option>
+              ))}
+            </select>
           </Field>
 
-          {form.imageUrl && (
-            <div className="overflow-hidden rounded-xl border bg-muted">
-              <img
-                src={form.imageUrl}
-                alt="Crop preview"
-                className="h-52 w-full object-cover"
-                onError={(event) => {
-                  event.currentTarget.style.display = "none"
-                }}
-              />
+          {cropsError && (
+            <div
+              role="alert"
+              className="flex flex-col gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between"
+            >
+              <span className="flex items-start gap-2">
+                <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+                {cropsError}
+              </span>
+
+              {onRetryCrops && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onRetryCrops}
+                  disabled={isLoadingCrops}
+                  className="w-fit"
+                >
+                  Retry
+                </Button>
+              )}
+            </div>
+          )}
+
+          {!isLoadingCrops && !cropsError && crops.length === 0 && (
+            <p className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-amber-700 dark:text-amber-400">
+              No active crops are available right now. Ask an admin to add
+              or activate crops before creating a batch.
+            </p>
+          )}
+
+          {selectedCrop && (
+            <div className="flex flex-col gap-4 rounded-xl border bg-muted/30 p-4 sm:flex-row sm:items-center">
+              <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10">
+                {selectedCrop.imageUrl ? (
+                  <img
+                    src={selectedCrop.imageUrl}
+                    alt={selectedCrop.name}
+                    className="size-full object-cover"
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none"
+                    }}
+                  />
+                ) : (
+                  <Leaf className="size-7 text-primary" />
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <p className="font-medium">{selectedCrop.name}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {selectedCrop.category}
+                  {selectedCrop.season ? ` · ${selectedCrop.season}` : ""}
+                </p>
+                {selectedCrop.description && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {selectedCrop.description}
+                  </p>
+                )}
+              </div>
             </div>
           )}
         </FormSection>
 
         {/* Location & Harvest */}
         <FormSection
-          title="Location & Harvest"
-          description="Where and when will your crop be available?"
+          title="Harvest"
+          description="When will your crop be ready for harvest?"
           icon={MapPin}
         >
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="District" required>
-              <select
-                required
-                value={form.district}
-                onChange={(event) => updateField("district", event.target.value)}
-                className={inputClass}
-              >
-                <option value="">Select your district</option>
-                {districts.map((district) => (
-                  <option key={district} value={district}>
-                    {district}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
             <Field label="Expected Harvest Date" required>
               <input
                 required
                 type="date"
                 min={new Date().toLocaleDateString("en-CA")}
                 value={form.harvestDate}
-                onChange={(event) => updateField("harvestDate", event.target.value)}
+                disabled={isSubmitting}
+                onChange={(event) =>
+                  updateField("harvestDate", event.target.value)
+                }
                 className={inputClass}
               />
             </Field>
@@ -302,8 +369,12 @@ export function AddBatchForm() {
                   required
                   type="number"
                   min="1"
+                  step="any"
                   value={form.totalKg}
-                  onChange={(event) => updateField("totalKg", event.target.value)}
+                  disabled={isSubmitting}
+                  onChange={(event) =>
+                    updateField("totalKg", event.target.value)
+                  }
                   placeholder="e.g. 500"
                   className={cn(inputClass, "pl-10 pr-12")}
                 />
@@ -322,39 +393,14 @@ export function AddBatchForm() {
                   required
                   type="number"
                   min="1"
+                  step="any"
                   value={form.pricePerKg}
-                  onChange={(event) => updateField("pricePerKg", event.target.value)}
+                  disabled={isSubmitting}
+                  onChange={(event) =>
+                    updateField("pricePerKg", event.target.value)
+                  }
                   placeholder="e.g. 45"
                   className={cn(inputClass, "pl-8")}
-                />
-              </div>
-            </Field>
-
-            <Field label="Minimum Order (KG)" required>
-              <input
-                required
-                type="number"
-                min="1"
-                value={form.minOrderKg}
-                onChange={(event) => updateField("minOrderKg", event.target.value)}
-                placeholder="e.g. 20"
-                className={inputClass}
-              />
-            </Field>
-
-            <Field
-              label="Delivery Charge (৳)"
-              hint="Enter 0 if delivery is free."
-            >
-              <div className="relative">
-                <Truck className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="number"
-                  min="0"
-                  value={form.deliveryCharge}
-                  onChange={(event) => updateField("deliveryCharge", event.target.value)}
-                  placeholder="e.g. 100"
-                  className={cn(inputClass, "pl-10")}
                 />
               </div>
             </Field>
@@ -381,10 +427,21 @@ export function AddBatchForm() {
                 <Package className="size-4" />
                 Account Status
               </div>
-              <p className="text-sm font-medium">Verification status will appear here</p>
+              <p className="text-sm font-medium">
+                Only verified operators can create batches
+              </p>
             </div>
           </div>
         </FormSection>
+
+        {submitError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+          >
+            {submitError}
+          </div>
+        )}
 
         {/* Form Actions */}
         <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
@@ -392,15 +449,20 @@ export function AddBatchForm() {
             type="button"
             variant="outline"
             onClick={handleReset}
+            disabled={isSubmitting}
             className="gap-2"
           >
             <RotateCcw className="size-4" />
             Reset
           </Button>
 
-          <Button type="submit" disabled className="gap-2">
-            <Save className="size-4" />
-            Save Batch
+          <Button type="submit" disabled={isSubmitDisabled} className="gap-2">
+            {isSubmitting ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Save className="size-4" />
+            )}
+            {isSubmitting ? "Saving..." : "Save Batch"}
           </Button>
         </div>
       </form>

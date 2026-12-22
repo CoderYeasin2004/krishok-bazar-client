@@ -1,0 +1,141 @@
+"use client"
+
+import {
+  Layers,
+  PackageOpen,
+  ShieldAlert,
+  Wallet,
+  Weight,
+  type LucideIcon,
+} from "lucide-react"
+import { MotionConfig, motion, type Variants } from "motion/react"
+
+import type { OperatorOverviewProps } from "@/lib/types/operator"
+
+import { OperatorStatCard } from "./operator-stat-card"
+
+const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
+
+const statsVariants: Variants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.07, delayChildren: 0.05 },
+  },
+}
+
+function OperatorOverview({
+  data = null,
+  isLoading = false,
+  error = null,
+}: OperatorOverviewProps) {
+  const stats = data?.stats ?? null
+  const isUnverified = data?.isVerified === false
+
+  const statCards: {
+    label: string
+    icon: LucideIcon
+    value: number | null
+    format: "count" | "weight" | "currency"
+  }[] = [
+    {
+      label: "Total Batches",
+      icon: Layers,
+      value: stats?.totalBatches ?? null,
+      format: "count",
+    },
+    {
+      label: "Open Batches",
+      icon: PackageOpen,
+      value: stats?.openBatches ?? null,
+      format: "count",
+    },
+    {
+      label: "Total KG Sold",
+      icon: Weight,
+      value: stats?.totalKgSold ?? null,
+      format: "weight",
+    },
+    {
+      label: "Total Revenue (BDT)",
+      icon: Wallet,
+      value: stats?.totalRevenue ?? null,
+      format: "currency",
+    },
+  ]
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="flex flex-col gap-6">
+        <motion.header
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: easeOut }}
+          className="flex flex-col gap-1.5"
+        >
+          <p className="text-xs font-semibold tracking-[0.18em] text-primary/70 uppercase">
+            Operator Console
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Overview
+          </h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Welcome back. Track your batches, sales and revenue across Krishok
+            Bazar.
+          </p>
+        </motion.header>
+
+        {error ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+          >
+            {error}
+          </div>
+        ) : null}
+
+        {isUnverified ? (
+          <motion.div
+            role="status"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: easeOut }}
+            className="flex items-start gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/10 px-4 py-3.5 text-sm text-amber-950 dark:text-amber-100"
+          >
+            <ShieldAlert
+              className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400"
+              aria-hidden="true"
+            />
+            <div className="flex flex-col gap-1">
+              <p className="font-semibold">Account verification pending</p>
+              <p className="text-amber-900/80 dark:text-amber-100/80">
+                Your operator account has not been verified by an admin yet.
+                Admin verification is required before you can create batches.
+              </p>
+            </div>
+          </motion.div>
+        ) : null}
+
+        <motion.section
+          aria-label="Operator statistics"
+          variants={statsVariants}
+          initial="hidden"
+          animate="visible"
+          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        >
+          {statCards.map((card) => (
+            <OperatorStatCard
+              key={card.label}
+              label={card.label}
+              icon={card.icon}
+              value={card.value}
+              format={card.format}
+              isLoading={isLoading}
+            />
+          ))}
+        </motion.section>
+      </div>
+    </MotionConfig>
+  )
+}
+
+export { OperatorOverview }

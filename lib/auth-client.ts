@@ -1,3 +1,4 @@
+
 import { createAuthClient } from "better-auth/react"
 import { inferAdditionalFields } from "better-auth/client/plugins"
 
@@ -11,6 +12,11 @@ type AuthSessionUser = {
   email?: string | null
   image?: string | null
   role?: unknown
+  phone?: string | null
+  district?: string | null
+  address?: string | null
+  farmName?: string | null
+  isVerified?: boolean | null
 }
 
 const authBaseURL =
@@ -23,10 +29,31 @@ const authClient = createAuthClient({
   plugins: [
     inferAdditionalFields({
       user: {
-        role: { type: "string", required: false, defaultValue: "user" },
-        phone: { type: "string", required: false },
-        district: { type: "string", required: false },
-        farmGroupName: { type: "string", required: false },
+        role: {
+          type: "string",
+          required: false,
+          defaultValue: "user",
+        },
+        phone: {
+          type: "string",
+          required: false,
+        },
+        district: {
+          type: "string",
+          required: false,
+        },
+        address: {
+          type: "string",
+          required: false,
+        },
+        farmName: {
+          type: "string",
+          required: false,
+        },
+        isVerified: {
+          type: "boolean",
+          required: false,
+        },
       },
     }),
   ],

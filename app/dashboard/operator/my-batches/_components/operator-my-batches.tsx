@@ -4,10 +4,12 @@ import { useMemo, useState } from "react"
 import Link from "next/link"
 import type { ElementType } from "react"
 import {
+  BadgeCheck,
   ChevronDown,
   Eye,
   Filter,
   Leaf,
+  Loader2,
   Package,
   Pencil,
   Plus,
@@ -22,6 +24,7 @@ import {
 
 import { cn } from "@/lib/utils"
 import type {
+  BatchStatusChangeAction,
   OperatorBatch,
   OperatorBatchStatus,
   OperatorMyBatchesProps,
@@ -53,6 +56,68 @@ function StatusBadge({
       <span className="size-1.5 rounded-full bg-current" />
       {operatorBatchStatusLabels[status]}
     </span>
+  )
+}
+
+function BatchStatusActions({
+  batch,
+  onStatusChange,
+  isUpdating = false,
+}: {
+  batch: OperatorBatch
+  onStatusChange?: (
+    batch: OperatorBatch,
+    nextStatus: BatchStatusChangeAction
+  ) => void | Promise<void>
+  isUpdating?: boolean
+}) {
+  if (!onStatusChange) {
+    return null
+  }
+
+  const status = getOperatorBatchDisplayStatus(batch)
+
+  if (status !== "open" && status !== "dispatched") {
+    return null
+  }
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+      {status === "open" && (
+        <>
+          <button
+            type="button"
+            disabled={isUpdating}
+            onClick={() => void onStatusChange(batch, "dispatched")}
+            className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400"
+          >
+            {isUpdating ? <Loader2 className="size-3 animate-spin" /> : null}
+            Mark Dispatched
+          </button>
+
+          <button
+            type="button"
+            disabled={isUpdating}
+            onClick={() => void onStatusChange(batch, "cancelled")}
+            className="inline-flex items-center gap-1 text-xs font-medium text-destructive transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Cancel
+          </button>
+        </>
+      )}
+
+      {status === "dispatched" && (
+        <button
+          type="button"
+          disabled={isUpdating}
+          onClick={() => void onStatusChange(batch, "delivered")}
+          className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-violet-400"
+        >
+          {isUpdating ? <Loader2 className="size-3 animate-spin" /> : null}
+          Mark Delivered
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -145,10 +210,17 @@ function BatchRow({
   batch,
   onEdit,
   onDelete,
+  onStatusChange,
+  isUpdatingStatus,
 }: {
   batch: OperatorBatch
   onEdit?: (batch: OperatorBatch) => void
   onDelete?: (batch: OperatorBatch) => void
+  onStatusChange?: (
+    batch: OperatorBatch,
+    nextStatus: BatchStatusChangeAction
+  ) => void | Promise<void>
+  isUpdatingStatus?: boolean
 }) {
   const displayStatus = getOperatorBatchDisplayStatus(batch)
   const soldKg = Math.max(0, batch.totalKg - batch.availableKg)
@@ -191,6 +263,11 @@ function BatchRow({
 
       <td className="px-5 py-4">
         <StatusBadge status={displayStatus} />
+        <BatchStatusActions
+          batch={batch}
+          onStatusChange={onStatusChange}
+          isUpdating={isUpdatingStatus}
+        />
       </td>
 
       <td className="px-5 py-4">
@@ -208,10 +285,17 @@ function BatchCard({
   batch,
   onEdit,
   onDelete,
+  onStatusChange,
+  isUpdatingStatus,
 }: {
   batch: OperatorBatch
   onEdit?: (batch: OperatorBatch) => void
   onDelete?: (batch: OperatorBatch) => void
+  onStatusChange?: (
+    batch: OperatorBatch,
+    nextStatus: BatchStatusChangeAction
+  ) => void | Promise<void>
+  isUpdatingStatus?: boolean
 }) {
   const displayStatus = getOperatorBatchDisplayStatus(batch)
   const soldKg = Math.max(0, batch.totalKg - batch.availableKg)
@@ -230,6 +314,11 @@ function BatchCard({
 
           <div className="mt-2">
             <StatusBadge status={displayStatus} />
+            <BatchStatusActions
+              batch={batch}
+              onStatusChange={onStatusChange}
+              isUpdating={isUpdatingStatus}
+            />
           </div>
         </div>
       </div>
@@ -377,9 +466,11 @@ export function OperatorMyBatches({
   batches = [],
   isLoading = false,
   error = null,
+  updatingStatusBatchId = null,
   onRetry,
   onEdit,
   onDelete,
+  onStatusChange,
 }: OperatorMyBatchesProps) {
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] =
@@ -410,12 +501,12 @@ export function OperatorMyBatches({
     (batch) => getOperatorBatchDisplayStatus(batch) === "open"
   ).length
 
-  const closedCount = allBatches.filter(
-    (batch) => getOperatorBatchDisplayStatus(batch) === "closed"
+  const dispatchedCount = allBatches.filter(
+    (batch) => getOperatorBatchDisplayStatus(batch) === "dispatched"
   ).length
 
-  const soldOutCount = allBatches.filter(
-    (batch) => getOperatorBatchDisplayStatus(batch) === "sold_out"
+  const deliveredCount = allBatches.filter(
+    (batch) => getOperatorBatchDisplayStatus(batch) === "delivered"
   ).length
 
   const hasFilter = search.trim() !== "" || statusFilter !== "all"
@@ -468,17 +559,17 @@ export function OperatorMyBatches({
         />
 
         <SummaryCard
-          title="Closed"
-          value={closedCount}
+          title="Dispatched"
+          value={dispatchedCount}
           icon={Truck}
-          description="Closed batches"
+          description="Currently dispatched"
         />
 
         <SummaryCard
-          title="Sold Out"
-          value={soldOutCount}
-          icon={Wheat}
-          description="No quantity remaining"
+          title="Delivered"
+          value={deliveredCount}
+          icon={BadgeCheck}
+          description="Successfully delivered"
         />
       </div>
 
@@ -523,6 +614,9 @@ export function OperatorMyBatches({
               >
                 <option value="all">All Status</option>
                 <option value="open">Open</option>
+                <option value="dispatched">Dispatched</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
                 <option value="closed">Closed</option>
                 <option value="sold_out">Sold Out</option>
               </select>
@@ -591,6 +685,8 @@ export function OperatorMyBatches({
                       batch={batch}
                       onEdit={onEdit}
                       onDelete={onDelete}
+                      onStatusChange={onStatusChange}
+                      isUpdatingStatus={updatingStatusBatchId === batch._id}
                     />
                   ))}
                 </tbody>
@@ -605,6 +701,8 @@ export function OperatorMyBatches({
                   batch={batch}
                   onEdit={onEdit}
                   onDelete={onDelete}
+                  onStatusChange={onStatusChange}
+                  isUpdatingStatus={updatingStatusBatchId === batch._id}
                 />
               ))}
             </div>

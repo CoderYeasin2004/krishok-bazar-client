@@ -1,9 +1,11 @@
 import {
   fetchOperatorBatches,
   fetchOperatorBatchById,
+  fetchOperatorBatchOrders,
   requestCreateOperatorBatch,
   requestDeleteOperatorBatch,
   requestUpdateOperatorBatch,
+  requestUpdateOperatorBatchStatus,
 } from "@/lib/api/operator-batches"
 import { getAdminCrops } from "@/lib/action/admin-crops"
 import type {
@@ -14,18 +16,53 @@ import type {
   CreateBatchPayload,
   OperatorBatch,
   OperatorBatchApiDto,
+  OperatorBatchOrder,
+  OperatorBatchOrderApiDto,
+  OperatorBatchOrders,
+  OperatorBatchOrdersSummary,
+  OperatorBatchOrdersSummaryApiDto,
+  OperatorBatchPaymentStatus,
+  OperatorBatchOrderStatus,
   OperatorBatchStatus,
   UpdateBatchPayload,
 } from "@/lib/types/operator-my-batches"
 
 const BATCH_STATUSES: readonly OperatorBatchStatus[] = [
   "open",
+  "dispatched",
+  "delivered",
+  "cancelled",
   "closed",
   "sold_out",
 ]
 
 function toFiniteNumber(value: unknown) {
   return typeof value === "number" && Number.isFinite(value) ? value : 0
+}
+
+function toFiniteNumberOrNull(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) ? value : null
+}
+
+function normalizeStatusValue(value: unknown, fallback: string) {
+  if (typeof value !== "string") {
+    return fallback
+  }
+
+  const normalized = value
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_")
+
+  return normalized.length > 0 ? normalized : fallback
+}
+
+function normalizeOrderStatus(value: unknown): OperatorBatchOrderStatus {
+  return normalizeStatusValue(value, "pending")
+}
+
+function normalizePaymentStatus(value: unknown): OperatorBatchPaymentStatus {
+  return normalizeStatusValue(value, "pending")
 }
 
 function toNullableString(value: unknown) {
@@ -70,6 +107,53 @@ function mapOperatorBatch(dto: OperatorBatchApiDto): OperatorBatch {
     status: normalizeStatus(dto.status),
     createdAt: toNullableString(dto.createdAt),
     updatedAt: toNullableString(dto.updatedAt),
+  }
+}
+
+function mapOperatorBatchOrder(dto: OperatorBatchOrderApiDto): OperatorBatchOrder {
+  return {
+    _id: String(dto._id ?? dto.id ?? "").trim(),
+    buyerName: toNullableString(dto.buyerName),
+    buyerPhone: toNullableString(dto.buyerPhone),
+    deliveryAddress: toNullableString(dto.deliveryAddress),
+    district: toNullableString(dto.district),
+    quantity: toFiniteNumber(dto.quantity ?? dto.quantityKg),
+    amount: toFiniteNumber(dto.amount ?? dto.totalAmount),
+    orderStatus: normalizeOrderStatus(dto.orderStatus ?? dto.status),
+    paymentStatus: normalizePaymentStatus(dto.paymentStatus),
+    createdAt: toNullableString(dto.createdAt),
+  }
+}
+
+function mapOperatorBatchOrdersSummary(
+  dto: OperatorBatchOrdersSummaryApiDto | null | undefined,
+  orders: OperatorBatchOrder[]
+): OperatorBatchOrdersSummary {
+  const fallback = orders.reduce(
+    (summary, order) => {
+      if (order.orderStatus === "cancelled") {
+        return summary
+      }
+
+      summary.kgSold += order.quantity
+      summary.revenue += order.amount
+
+      return summary
+    },
+    {
+      totalOrders: orders.length,
+      kgSold: 0,
+      kgLeft: 0,
+      revenue: 0,
+    }
+  )
+
+  return {
+    totalOrders:
+      toFiniteNumberOrNull(dto?.totalOrders) ?? fallback.totalOrders,
+    kgSold: toFiniteNumberOrNull(dto?.kgSold) ?? fallback.kgSold,
+    kgLeft: toFiniteNumberOrNull(dto?.kgLeft) ?? fallback.kgLeft,
+    revenue: toFiniteNumberOrNull(dto?.revenue) ?? fallback.revenue,
   }
 }
 
@@ -189,6 +273,25 @@ async function getOperatorBatchById(id: string): Promise<OperatorBatch> {
   return mapOperatorBatch(response.data)
 }
 
+async function getOperatorBatchOrders(
+  batchId: string
+): Promise<OperatorBatchOrders> {
+  const response = await fetchOperatorBatchOrders(batchId)
+
+  assertSuccess(response, "Failed to fetch batch orders.")
+
+  if (!response.data || !Array.isArray(response.data.orders)) {
+    throw new Error("Failed to fetch batch orders.")
+  }
+
+  const orders = response.data.orders.map(mapOperatorBatchOrder)
+
+  return {
+    orders,
+    summary: mapOperatorBatchOrdersSummary(response.data.summary, orders),
+  }
+}
+
 async function createOperatorBatch(
   values: BatchFormValues
 ): Promise<OperatorBatch> {
@@ -225,6 +328,23 @@ async function removeOperatorBatch(batch: OperatorBatch): Promise<void> {
   assertSuccess(response, "Failed to delete batch.")
 }
 
+async function updateOperatorBatchStatus(
+  batch: OperatorBatch,
+  status: OperatorBatchStatus
+): Promise<OperatorBatch> {
+  const response = await requestUpdateOperatorBatchStatus(batch._id, {
+    status,
+  })
+
+  assertSuccess(response, "Failed to update batch status.")
+
+  if (!response.data) {
+    throw new Error("Failed to update batch status.")
+  }
+
+  return mapOperatorBatch(response.data)
+}
+
 async function getActiveOperatorCrops(): Promise<OperatorCrop[]> {
   const crops = await getAdminCrops()
 
@@ -244,9 +364,11 @@ export {
   createOperatorBatch,
   getActiveOperatorCrops,
   getOperatorBatchById,
+  getOperatorBatchOrders,
   getOperatorBatches,
   mapOperatorBatch,
   removeOperatorBatch,
   toBatchPayload,
   updateOperatorBatch,
+  updateOperatorBatchStatus,
 }

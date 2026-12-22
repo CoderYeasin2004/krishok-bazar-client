@@ -3,7 +3,9 @@ import type {
   CreateBatchPayload,
   OperatorBatchApiResponse,
   OperatorBatchesApiResponse,
+  OperatorBatchOrdersApiResponse,
   UpdateBatchPayload,
+  UpdateBatchStatusPayload,
 } from "@/lib/types/operator-my-batches"
 
 const BATCHES_PATH = "/api/v1/batches"
@@ -17,6 +19,15 @@ function fetchOperatorBatches() {
 function fetchOperatorBatchById(id: string) {
   return apiRequest<OperatorBatchApiResponse>(
     `${BATCHES_PATH}/${encodeURIComponent(id)}`,
+    {
+      method: "GET",
+    }
+  )
+}
+
+function fetchOperatorBatchOrders(id: string) {
+  return apiRequest<OperatorBatchOrdersApiResponse>(
+    `${BATCHES_PATH}/${encodeURIComponent(id)}/orders`,
     {
       method: "GET",
     }
@@ -43,6 +54,19 @@ function requestUpdateOperatorBatch(
   )
 }
 
+function requestUpdateOperatorBatchStatus(
+  id: string,
+  payload: UpdateBatchStatusPayload
+) {
+  return apiRequest<OperatorBatchApiResponse>(
+    `${BATCHES_PATH}/${encodeURIComponent(id)}/status`,
+    {
+      method: "PATCH",
+      json: payload,
+    }
+  )
+}
+
 function requestDeleteOperatorBatch(id: string) {
   return apiRequest<OperatorBatchApiResponse>(
     `${BATCHES_PATH}/${encodeURIComponent(id)}`,
@@ -55,7 +79,9 @@ function requestDeleteOperatorBatch(id: string) {
 export {
   fetchOperatorBatches,
   fetchOperatorBatchById,
+  fetchOperatorBatchOrders,
   requestCreateOperatorBatch,
   requestUpdateOperatorBatch,
+  requestUpdateOperatorBatchStatus,
   requestDeleteOperatorBatch,
 }

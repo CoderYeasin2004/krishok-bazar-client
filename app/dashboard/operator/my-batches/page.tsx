@@ -8,13 +8,22 @@ import {
   getOperatorBatches,
   removeOperatorBatch,
   updateOperatorBatch,
+  updateOperatorBatchStatus,
 } from "@/lib/action/operator-batches"
 import type {
   BatchFormValues,
   OperatorCrop,
 } from "@/lib/types/operator-add-batch"
-import type { OperatorBatch } from "@/lib/types/operator-my-batches"
+import type {
+  BatchStatusChangeAction,
+  OperatorBatch,
+} from "@/lib/types/operator-my-batches"
 
+import { BatchCancelDialog } from "./_components/batch-cancel-dialog"
+import {
+  getOperatorBatchStatusSuccessDescription,
+  operatorBatchStatusSuccessTitles,
+} from "./_components/batch-options"
 import { BatchDeleteDialog } from "./_components/batch-delete-dialog"
 import { BatchEditDialog } from "./_components/batch-edit-dialog"
 import { OperatorMyBatches } from "./_components/operator-my-batches"
@@ -39,6 +48,13 @@ export default function MyBatchesPage() {
   const [deletingBatch, setDeletingBatch] =
     React.useState<OperatorBatch | null>(null)
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false)
+
+  const [updatingStatusBatchId, setUpdatingStatusBatchId] = React.useState<
+    string | null
+  >(null)
+  const [cancellingBatch, setCancellingBatch] =
+    React.useState<OperatorBatch | null>(null)
+  const [isCancelOpen, setIsCancelOpen] = React.useState(false)
 
   const loadBatches = React.useCallback(async () => {
     const requestId = ++requestRef.current
@@ -181,15 +197,84 @@ export default function MyBatchesPage() {
     })
   }
 
+  async function performStatusUpdate(
+    batch: OperatorBatch,
+    nextStatus: BatchStatusChangeAction
+  ) {
+    setUpdatingStatusBatchId(batch._id)
+
+    try {
+      const updatedBatch = await updateOperatorBatchStatus(batch, nextStatus)
+
+      setBatches((currentBatches) =>
+        (currentBatches ?? []).map((currentBatch) =>
+          currentBatch._id === updatedBatch._id ? updatedBatch : currentBatch
+        )
+      )
+      setError(null)
+
+      toast.add({
+        type: "success",
+        title: operatorBatchStatusSuccessTitles[nextStatus],
+        description: getOperatorBatchStatusSuccessDescription(
+          nextStatus,
+          updatedBatch.cropName
+        ),
+      })
+
+      return updatedBatch
+    } finally {
+      setUpdatingStatusBatchId(null)
+    }
+  }
+
+  async function handleStatusChange(
+    batch: OperatorBatch,
+    nextStatus: BatchStatusChangeAction
+  ) {
+    if (nextStatus === "cancelled") {
+      setCancellingBatch(batch)
+      setIsCancelOpen(true)
+      return
+    }
+
+    try {
+      await performStatusUpdate(batch, nextStatus)
+    } catch (caughtError) {
+      toast.add({
+        type: "error",
+        title: "Status update failed",
+        description:
+          caughtError instanceof Error
+            ? caughtError.message
+            : "Unable to update batch status.",
+      })
+    }
+  }
+
+  function handleCancelOpenChange(nextOpen: boolean) {
+    setIsCancelOpen(nextOpen)
+
+    if (!nextOpen) {
+      setCancellingBatch(null)
+    }
+  }
+
+  async function handleConfirmCancel(batch: OperatorBatch) {
+    await performStatusUpdate(batch, "cancelled")
+  }
+
   return (
     <>
       <OperatorMyBatches
         batches={batches}
         isLoading={isLoading}
         error={error}
+        updatingStatusBatchId={updatingStatusBatchId}
         onRetry={() => void loadBatches()}
         onEdit={handleEditBatch}
         onDelete={handleDeleteBatch}
+        onStatusChange={handleStatusChange}
       />
 
       <BatchEditDialog
@@ -208,6 +293,13 @@ export default function MyBatchesPage() {
         batch={deletingBatch}
         onOpenChange={handleDeleteOpenChange}
         onConfirm={handleConfirmDelete}
+      />
+
+      <BatchCancelDialog
+        open={isCancelOpen}
+        batch={cancellingBatch}
+        onOpenChange={handleCancelOpenChange}
+        onConfirm={handleConfirmCancel}
       />
     </>
   )

@@ -208,8 +208,13 @@ function DesktopNav({ pathname }: { pathname: string }) {
 function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme()
   const { t } = useTranslation()
-  const isDark = resolvedTheme === "dark"
+  const [mounted, setMounted] = React.useState(false)
+  const isDark = mounted && resolvedTheme === "dark"
   const iconDirection = isDark ? 1 : -1
+
+  React.useEffect(() => {
+    setMounted(true)
+  }, [])
 
   return (
     <Button
@@ -498,6 +503,7 @@ function MobileProfile({
         <ProfileSummary user={user} role={role} />
       </div>
       <Button
+        nativeButton={false}
         render={<Link href={dashboardPath} onClick={onNavigate} />}
         className="h-11 w-full rounded-full text-sm font-medium shadow-sm shadow-primary/20"
       >
@@ -570,6 +576,7 @@ function AuthActions({
   return (
     <div className={cn("flex items-center gap-1.5", className)}>
       <Button
+        nativeButton={false}
         variant="outline"
         render={
           <MotionLink
@@ -590,6 +597,7 @@ function AuthActions({
         {t("nav.login")}
       </Button>
       <Button
+        nativeButton={false}
         render={
           <MotionLink
             href="/register"

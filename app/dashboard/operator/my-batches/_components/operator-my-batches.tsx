@@ -134,11 +134,13 @@ function SummaryCard({
   value,
   description,
   icon: Icon,
+  isLoading = false,
 }: {
   title: string
   value: number
   description: string
   icon: ElementType
+  isLoading?: boolean
 }) {
   return (
     <div className="rounded-2xl border bg-card p-5 shadow-sm">
@@ -150,9 +152,16 @@ function SummaryCard({
         </div>
       </div>
 
-      <p className="mt-4 text-2xl font-bold tracking-tight">
-        {value.toLocaleString("en-BD")}
-      </p>
+      {isLoading ? (
+        <div
+          className="mt-4 h-8 w-16 animate-pulse rounded-md bg-muted"
+          aria-hidden="true"
+        />
+      ) : (
+        <p className="mt-4 text-2xl font-bold tracking-tight">
+          {value.toLocaleString("en-BD")}
+        </p>
+      )}
 
       <p className="mt-1 text-xs text-muted-foreground">
         {description}
@@ -511,6 +520,7 @@ export function OperatorMyBatches({
 
   const hasFilter = search.trim() !== "" || statusFilter !== "all"
   const hasBatches = allBatches.length > 0
+  const isSummaryLoading = isLoading || batches === null
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-7 pb-10">
@@ -549,6 +559,7 @@ export function OperatorMyBatches({
           value={allBatches.length}
           icon={Package}
           description="All created batches"
+          isLoading={isSummaryLoading}
         />
 
         <SummaryCard
@@ -556,6 +567,7 @@ export function OperatorMyBatches({
           value={openCount}
           icon={ShoppingBasket}
           description="Available for pre-orders"
+          isLoading={isSummaryLoading}
         />
 
         <SummaryCard
@@ -563,6 +575,7 @@ export function OperatorMyBatches({
           value={dispatchedCount}
           icon={Truck}
           description="Currently dispatched"
+          isLoading={isSummaryLoading}
         />
 
         <SummaryCard
@@ -570,6 +583,7 @@ export function OperatorMyBatches({
           value={deliveredCount}
           icon={BadgeCheck}
           description="Successfully delivered"
+          isLoading={isSummaryLoading}
         />
       </div>
 

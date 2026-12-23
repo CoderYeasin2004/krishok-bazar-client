@@ -199,12 +199,14 @@ export function OperatorShell({
             {/* Mobile Navigation */}
             <div className="mb-4 flex items-center lg:hidden">
               <Sheet>
-                <SheetTrigger>
-                  <Button variant="outline" size="sm">
-                    <Menu className="mr-2 size-4" />
-                    Menu
-                  </Button>
-                </SheetTrigger>
+                <SheetTrigger
+                  render={
+                    <Button variant="outline" size="sm">
+                      <Menu className="mr-2 size-4" />
+                      Menu
+                    </Button>
+                  }
+                />
 
                 <SheetContent side="left" className="w-[280px] p-0">
                   <SheetHeader className="sr-only">

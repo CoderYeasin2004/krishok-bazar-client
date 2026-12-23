@@ -25,4 +25,21 @@ export type OperatorOverviewProps = {
   isLoading?: boolean
   /** Human-readable message rendered when loading the overview fails. */
   error?: string | null
+  /** Retries loading the overview after an error. */
+  onRetry?: () => void
+}
+
+/** Raw operator stats shape returned by the backend stats API. */
+export type OperatorStatsApiDto = {
+  totalBatches?: number | null
+  openBatches?: number | null
+  totalKgSold?: number | null
+  totalRevenue?: number | null
+  isVerified?: boolean | null
+}
+
+export type OperatorStatsApiResponse = {
+  success: boolean
+  message?: string
+  data: OperatorStatsApiDto
 }

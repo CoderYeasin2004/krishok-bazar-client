@@ -56,17 +56,15 @@ export default function MyBatchesPage() {
     React.useState<OperatorBatch | null>(null)
   const [isCancelOpen, setIsCancelOpen] = React.useState(false)
 
-  const loadBatches = React.useCallback(async () => {
+  const fetchBatches = React.useCallback(async () => {
     const requestId = ++requestRef.current
-
-    setIsLoading(true)
-    setError(null)
 
     try {
       const nextBatches = await getOperatorBatches()
 
       if (requestId === requestRef.current) {
         setBatches(nextBatches)
+        setError(null)
       }
     } catch (caughtError) {
       if (requestId === requestRef.current) {
@@ -83,6 +81,12 @@ export default function MyBatchesPage() {
       }
     }
   }, [])
+
+  const loadBatches = React.useCallback(async () => {
+    setIsLoading(true)
+    setError(null)
+    await fetchBatches()
+  }, [fetchBatches])
 
   const loadCrops = React.useCallback(async () => {
     if (cropsLoadingRef.current) {
@@ -122,13 +126,13 @@ export default function MyBatchesPage() {
   }, [])
 
   React.useEffect(() => {
-    void loadBatches()
+    void fetchBatches()
 
     return () => {
       requestRef.current += 1
       cropsRequestRef.current += 1
     }
-  }, [loadBatches])
+  }, [fetchBatches])
 
   function handleEditBatch(batch: OperatorBatch) {
     setEditingBatch(batch)

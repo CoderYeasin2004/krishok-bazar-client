@@ -3,6 +3,7 @@
 import {
   Layers,
   PackageOpen,
+  RotateCcw,
   ShieldAlert,
   Wallet,
   Weight,
@@ -27,6 +28,7 @@ function OperatorOverview({
   data = null,
   isLoading = false,
   error = null,
+  onRetry,
 }: OperatorOverviewProps) {
   const stats = data?.stats ?? null
   const isUnverified = data?.isVerified === false
@@ -87,9 +89,20 @@ function OperatorOverview({
         {error ? (
           <div
             role="alert"
-            className="rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            className="flex flex-col gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between"
           >
-            {error}
+            <span>{error}</span>
+
+            {onRetry ? (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="inline-flex h-8 w-fit shrink-0 items-center justify-center gap-1.5 rounded-lg border border-destructive/20 bg-background/60 px-3 text-xs font-medium transition-colors hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destructive"
+              >
+                <RotateCcw className="size-3.5" aria-hidden="true" />
+                Try again
+              </button>
+            ) : null}
           </div>
         ) : null}
 

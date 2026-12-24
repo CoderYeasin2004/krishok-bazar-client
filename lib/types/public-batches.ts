@@ -35,8 +35,41 @@ export type PublicBatchApiDto = {
   harvestDate?: string | null
 }
 
+export type PublicBatchDetail = PublicBatch & {
+  description: string | null
+  minOrderKg: number | null
+  deliveryCharge: number | null
+}
+
 export type PublicBatchesApiResponse = {
   success: boolean
   message?: string
   data: PublicBatchApiDto[]
+}
+
+/** Raw batch detail shape returned by `GET /api/v1/batches/public/:id`. */
+export type PublicBatchDetailApiDto = {
+  _id?: string | null
+  id?: string | null
+  title?: string | null
+  description?: string | null
+  image?: string | null
+  imageUrl?: string | null
+  cropName?: string | null
+  category?: string | null
+  district?: string | null
+  operatorName?: string | null
+  farmName?: string | null
+  totalKg?: number | null
+  availableKg?: number | null
+  pricePerKg?: number | null
+  minOrderKg?: number | null
+  deliveryCharge?: number | null
+  harvestDate?: string | null
+}
+
+export type PublicBatchDetailApiResponse = {
+  success: boolean
+  message?: string
+  data: PublicBatchDetailApiDto | null
 }

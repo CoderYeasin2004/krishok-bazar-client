@@ -1,3 +1,4 @@
+
 import {
   fetchOperatorBatches,
   fetchOperatorBatchById,
@@ -26,6 +27,8 @@ import type {
   OperatorBatchStatus,
   UpdateBatchPayload,
 } from "@/lib/types/operator-my-batches"
+
+const MIN_ORDER_KG = 10
 
 const BATCH_STATUSES: readonly OperatorBatchStatus[] = [
   "open",
@@ -100,10 +103,13 @@ function mapOperatorBatch(dto: OperatorBatchApiDto): OperatorBatch {
     operatorName: toNullableString(dto.operatorName),
     operatorEmail: toNullableString(dto.operatorEmail),
     farmName: toNullableString(dto.farmName),
+    district: toNullableString(dto.district),
     harvestDate: toNullableString(dto.harvestDate),
     totalKg: toFiniteNumber(dto.totalKg),
     availableKg: toFiniteNumber(dto.availableKg),
     pricePerKg: toFiniteNumber(dto.pricePerKg),
+    minOrderKg: toFiniteNumberOrNull(dto.minOrderKg),
+    deliveryCharge: toFiniteNumberOrNull(dto.deliveryCharge),
     status: normalizeStatus(dto.status),
     createdAt: toNullableString(dto.createdAt),
     updatedAt: toNullableString(dto.updatedAt),
@@ -173,16 +179,28 @@ function toBatchPayload(values: BatchFormValues): CreateBatchPayload {
     throw new Error("Please select a crop.")
   }
 
+  const district = values.district.trim()
+
+  if (!district) {
+    throw new Error("Please enter a district.")
+  }
+
   const totalKg = Number(values.totalKg)
 
-  if (!Number.isFinite(totalKg) || totalKg <= 0) {
-    throw new Error("Total quantity must be a positive number.")
+  if (!Number.isFinite(totalKg) || totalKg < MIN_ORDER_KG) {
+    throw new Error(`Total quantity must be at least ${MIN_ORDER_KG} kg.`)
   }
 
   const pricePerKg = Number(values.pricePerKg)
 
   if (!Number.isFinite(pricePerKg) || pricePerKg <= 0) {
     throw new Error("Price per kg must be a positive number.")
+  }
+
+  const deliveryCharge = Number(values.deliveryCharge)
+
+  if (!Number.isFinite(deliveryCharge) || deliveryCharge < 0) {
+    throw new Error("Delivery charge must be zero or a positive number.")
   }
 
   const harvestDateValue = values.harvestDate.trim()
@@ -196,9 +214,12 @@ function toBatchPayload(values: BatchFormValues): CreateBatchPayload {
 
   return {
     cropId,
+    district,
     totalKg,
     pricePerKg,
     harvestDate: harvestDate.toISOString(),
+    minOrderKg: MIN_ORDER_KG,
+    deliveryCharge,
   }
 }
 
@@ -227,12 +248,24 @@ function toUpdateBatchPayload(
     updates.cropId = payload.cropId
   }
 
+  if (payload.district !== batch.district) {
+    updates.district = payload.district
+  }
+
   if (payload.totalKg !== batch.totalKg) {
     updates.totalKg = payload.totalKg
   }
 
   if (payload.pricePerKg !== batch.pricePerKg) {
     updates.pricePerKg = payload.pricePerKg
+  }
+
+  if (payload.minOrderKg !== batch.minOrderKg) {
+    updates.minOrderKg = payload.minOrderKg
+  }
+
+  if (payload.deliveryCharge !== batch.deliveryCharge) {
+    updates.deliveryCharge = payload.deliveryCharge
   }
 
   const nextHarvestDate = toDateInputValue(payload.harvestDate)

@@ -1,3 +1,4 @@
+
 import type {
   BatchFormValues,
   OperatorCrop,
@@ -20,10 +21,13 @@ export type OperatorBatch = {
   operatorName: string | null
   operatorEmail: string | null
   farmName: string | null
+  district: string | null
   harvestDate: string | null
   totalKg: number
   availableKg: number
   pricePerKg: number
+  minOrderKg: number | null
+  deliveryCharge: number | null
   status: OperatorBatchStatus
   createdAt: string | null
   updatedAt: string | null
@@ -40,10 +44,13 @@ export type OperatorBatchApiDto = {
   operatorName?: string | null
   operatorEmail?: string | null
   farmName?: string | null
+  district?: string | null
   harvestDate?: string | null
   totalKg?: number | null
   availableKg?: number | null
   pricePerKg?: number | null
+  minOrderKg?: number | null
+  deliveryCharge?: number | null
   status?: string | null
   createdAt?: string | null
   updatedAt?: string | null
@@ -63,9 +70,12 @@ export type OperatorBatchApiResponse = {
 
 export type CreateBatchPayload = {
   cropId: string
+  district: string
   totalKg: number
   pricePerKg: number
   harvestDate: string
+  minOrderKg: number
+  deliveryCharge: number
 }
 
 export type UpdateBatchPayload = Partial<CreateBatchPayload>

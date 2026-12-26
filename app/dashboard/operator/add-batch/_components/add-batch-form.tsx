@@ -23,11 +23,16 @@ import type {
   AddBatchFormProps,
 } from "@/lib/types/operator-add-batch"
 
+const MIN_ORDER_KG = "10"
+
 const initialForm: AddBatchFormData = {
   cropId: "",
+  district: "",
   harvestDate: "",
   totalKg: "",
   pricePerKg: "",
+  minOrderKg: MIN_ORDER_KG,
+  deliveryCharge: "",
 }
 
 type FormSectionProps = {
@@ -138,16 +143,30 @@ export function AddBatchForm({
       return
     }
 
+    if (!form.district.trim()) {
+      setSubmitError("Please enter your district.")
+      return
+    }
+
     const totalKg = Number(form.totalKg)
     const pricePerKg = Number(form.pricePerKg)
+    const deliveryCharge = Number(form.deliveryCharge)
 
-    if (!Number.isFinite(totalKg) || totalKg <= 0) {
-      setSubmitError("Total quantity must be a positive number.")
+    if (!Number.isFinite(totalKg) || totalKg < 10) {
+      setSubmitError("Total quantity must be at least 10 KG.")
       return
     }
 
     if (!Number.isFinite(pricePerKg) || pricePerKg <= 0) {
       setSubmitError("Price per kg must be a positive number.")
+      return
+    }
+
+    if (
+      !Number.isFinite(deliveryCharge) ||
+      deliveryCharge < 0
+    ) {
+      setSubmitError("Delivery charge cannot be negative.")
       return
     }
 
@@ -164,7 +183,11 @@ export function AddBatchForm({
         throw new Error("Batch creation is not available right now.")
       }
 
-      await onSubmit(form)
+      await onSubmit({
+        ...form,
+        minOrderKg: MIN_ORDER_KG,
+      })
+
       setForm(initialForm)
     } catch (caughtError) {
       setSubmitError(
@@ -223,7 +246,7 @@ export function AddBatchForm({
         <div>
           <p className="text-sm font-medium">Before adding a batch</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Provide accurate crop, quantity, pricing and harvest
+            Provide accurate crop, location, quantity, pricing and harvest
             information so buyers can make informed decisions.
           </p>
         </div>
@@ -334,11 +357,25 @@ export function AddBatchForm({
 
         {/* Location & Harvest */}
         <FormSection
-          title="Harvest"
-          description="When will your crop be ready for harvest?"
+          title="Location & Harvest"
+          description="Provide your batch location and expected harvest date."
           icon={MapPin}
         >
           <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="District" required>
+              <input
+                required
+                type="text"
+                value={form.district}
+                disabled={isSubmitting}
+                onChange={(event) =>
+                  updateField("district", event.target.value)
+                }
+                placeholder="e.g. Narayanganj"
+                className={inputClass}
+              />
+            </Field>
+
             <Field label="Expected Harvest Date" required>
               <input
                 required
@@ -358,17 +395,21 @@ export function AddBatchForm({
         {/* Quantity & Pricing */}
         <FormSection
           title="Quantity & Pricing"
-          description="Set the available quantity and your selling price."
+          description="Set the available quantity, minimum order and selling price."
           icon={Wallet}
         >
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Total Quantity (KG)" required>
+            <Field
+              label="Total Quantity (KG)"
+              required
+              hint="You must provide at least 10 KG."
+            >
               <div className="relative">
                 <Weight className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <input
                   required
                   type="number"
-                  min="1"
+                  min="10"
                   step="any"
                   value={form.totalKg}
                   disabled={isSubmitting}
@@ -400,6 +441,50 @@ export function AddBatchForm({
                     updateField("pricePerKg", event.target.value)
                   }
                   placeholder="e.g. 45"
+                  className={cn(inputClass, "pl-8")}
+                />
+              </div>
+            </Field>
+
+            <Field
+              label="Minimum Order (KG)"
+              required
+              hint="Every buyer must order at least 10 KG."
+            >
+              <div className="relative">
+                <input
+                  required
+                  type="number"
+                  value={MIN_ORDER_KG}
+                  readOnly
+                  className={cn(inputClass, "pr-12")}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                  KG
+                </span>
+              </div>
+            </Field>
+
+            <Field
+              label="Delivery Charge (৳)"
+              required
+              hint="Enter 0 if delivery is free."
+            >
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                  ৳
+                </span>
+                <input
+                  required
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={form.deliveryCharge}
+                  disabled={isSubmitting}
+                  onChange={(event) =>
+                    updateField("deliveryCharge", event.target.value)
+                  }
+                  placeholder="e.g. 60"
                   className={cn(inputClass, "pl-8")}
                 />
               </div>

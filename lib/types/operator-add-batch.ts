@@ -4,9 +4,12 @@
 
 export type BatchFormValues = {
   cropId: string
+  district: string
   harvestDate: string
   totalKg: string
   pricePerKg: string
+  minOrderKg: string
+  deliveryCharge: string
 }
 
 export type AddBatchFormData = BatchFormValues

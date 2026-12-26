@@ -17,6 +17,8 @@ import type {
   OperatorBatch,
 } from "@/lib/types/operator-my-batches"
 
+const MIN_ORDER_KG = "10"
+
 const inputClass =
   "h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-60"
 
@@ -38,17 +40,23 @@ function getInitialValues(batch: OperatorBatch | null): BatchFormValues {
   if (!batch) {
     return {
       cropId: "",
+      district: "",
       harvestDate: "",
       totalKg: "",
       pricePerKg: "",
+      minOrderKg: MIN_ORDER_KG,
+      deliveryCharge: "",
     }
   }
 
   return {
     cropId: batch.cropId,
+    district: batch.district ?? "",
     harvestDate: toDateInputValue(batch.harvestDate),
     totalKg: String(batch.totalKg),
     pricePerKg: String(batch.pricePerKg),
+    minOrderKg: MIN_ORDER_KG,
+    deliveryCharge: String(batch.deliveryCharge ?? 0),
   }
 }
 
@@ -63,6 +71,7 @@ function BatchEditDialog({
   onSubmit,
 }: BatchEditDialogProps) {
   const idPrefix = React.useId()
+
   const [values, setValues] = React.useState<BatchFormValues>(() =>
     getInitialValues(batch)
   )
@@ -126,10 +135,15 @@ function BatchEditDialog({
       return
     }
 
+    if (!values.district.trim()) {
+      setError("Please enter your district.")
+      return
+    }
+
     const totalKg = Number(values.totalKg)
 
-    if (!Number.isFinite(totalKg) || totalKg <= 0) {
-      setError("Total quantity must be a positive number.")
+    if (!Number.isFinite(totalKg) || totalKg < 10) {
+      setError("Total quantity must be at least 10 KG.")
       return
     }
 
@@ -137,6 +151,13 @@ function BatchEditDialog({
 
     if (!Number.isFinite(pricePerKg) || pricePerKg <= 0) {
       setError("Price per kg must be a positive number.")
+      return
+    }
+
+    const deliveryCharge = Number(values.deliveryCharge)
+
+    if (!Number.isFinite(deliveryCharge) || deliveryCharge < 0) {
+      setError("Delivery charge cannot be negative.")
       return
     }
 
@@ -152,7 +173,11 @@ function BatchEditDialog({
     setError(null)
 
     try {
-      await onSubmit(batch, values)
+      await onSubmit(batch, {
+        ...values,
+        minOrderKg: MIN_ORDER_KG,
+      })
+
       onOpenChange(false)
     } catch (caughtError) {
       setError(
@@ -177,8 +202,8 @@ function BatchEditDialog({
               Edit Batch
             </DialogTitle>
             <DialogDescription>
-              Update the crop, quantity, pricing or harvest date for this open
-              batch.
+              Update the crop, location, quantity, pricing or harvest date for
+              this open batch.
             </DialogDescription>
           </DialogHeader>
 
@@ -255,6 +280,27 @@ function BatchEditDialog({
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
                 <label
+                  htmlFor={`${idPrefix}-district`}
+                  className="text-sm font-medium"
+                >
+                  District <span className="text-destructive">*</span>
+                </label>
+                <input
+                  id={`${idPrefix}-district`}
+                  required
+                  type="text"
+                  value={values.district}
+                  disabled={isSubmitting}
+                  onChange={(event) =>
+                    updateField("district", event.target.value)
+                  }
+                  placeholder="e.g. Narayanganj"
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label
                   htmlFor={`${idPrefix}-totalKg`}
                   className="text-sm font-medium"
                 >
@@ -265,7 +311,7 @@ function BatchEditDialog({
                   id={`${idPrefix}-totalKg`}
                   required
                   type="number"
-                  min="1"
+                  min="10"
                   step="any"
                   value={values.totalKg}
                   disabled={isSubmitting}
@@ -297,6 +343,53 @@ function BatchEditDialog({
                   }
                   className={inputClass}
                 />
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor={`${idPrefix}-minOrderKg`}
+                  className="text-sm font-medium"
+                >
+                  Minimum Order (KG)
+                </label>
+                <input
+                  id={`${idPrefix}-minOrderKg`}
+                  type="number"
+                  value={MIN_ORDER_KG}
+                  readOnly
+                  disabled={isSubmitting}
+                  className={inputClass}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Fixed minimum order: 10 KG.
+                </p>
+              </div>
+
+              <div className="space-y-2 sm:col-span-2">
+                <label
+                  htmlFor={`${idPrefix}-deliveryCharge`}
+                  className="text-sm font-medium"
+                >
+                  Delivery Charge (৳){" "}
+                  <span className="text-destructive">*</span>
+                </label>
+                <input
+                  id={`${idPrefix}-deliveryCharge`}
+                  required
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={values.deliveryCharge}
+                  disabled={isSubmitting}
+                  onChange={(event) =>
+                    updateField("deliveryCharge", event.target.value)
+                  }
+                  placeholder="Enter 0 for free delivery"
+                  className={inputClass}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Enter 0 if delivery is free.
+                </p>
               </div>
             </div>
 

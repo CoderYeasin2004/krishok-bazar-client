@@ -36,55 +36,25 @@ function AdminTransactionsManagement({
   transactions = null,
   isLoading = false,
   error = null,
+  totalValidRevenue = null,
+  statusFilter = "all",
+  onStatusFilterChange,
 }: AdminTransactionsManagementProps) {
-  const [statusFilter, setStatusFilter] =
-    React.useState<TransactionStatusFilterValue>("all")
-
   const allTransactions = React.useMemo(
     () => transactions ?? [],
     [transactions]
   )
 
-  const revenueSummary = React.useMemo(() => {
-    let total = 0
-    let count = 0
-
-    for (const transaction of allTransactions) {
-      if (
-        transaction.status === "VALID" &&
-        typeof transaction.amount === "number" &&
-        Number.isFinite(transaction.amount)
-      ) {
-        total += transaction.amount
-        count += 1
-      }
-    }
-
-    return {
-      total: count > 0 ? total : null,
-      count,
-    }
-  }, [allTransactions])
-
-  const filteredTransactions = React.useMemo(() => {
-    if (statusFilter === "all") {
-      return allTransactions
-    }
-
-    return allTransactions.filter(
-      (transaction) => transaction.status === statusFilter
-    )
-  }, [allTransactions, statusFilter])
+  const revenueHint =
+    totalValidRevenue !== null && totalValidRevenue > 0
+      ? `From ${allTransactions.length} ${
+          allTransactions.length === 1 ? "transaction" : "transactions"
+        }`
+      : null
 
   const hasTransactions = allTransactions.length > 0
   const hasActiveFilter = statusFilter !== "all"
   const showErrorBanner = Boolean(error) && hasTransactions
-  const revenueHint =
-    revenueSummary.count > 0
-      ? `From ${revenueSummary.count} VALID ${
-          revenueSummary.count === 1 ? "transaction" : "transactions"
-        }`
-      : null
 
   return (
     <div className="flex flex-col gap-6">
@@ -124,7 +94,7 @@ function AdminTransactionsManagement({
         <AdminStatCard
           label="Total Valid Revenue"
           icon={Wallet}
-          value={revenueSummary.total}
+          value={totalValidRevenue}
           format="currency"
           hint={revenueHint}
           isLoading={isLoading}
@@ -141,20 +111,18 @@ function AdminTransactionsManagement({
           <div className="border-b border-border/70 p-4">
             <TransactionStatusFilter
               statusFilter={statusFilter}
-              onStatusFilterChange={setStatusFilter}
+              onStatusFilterChange={onStatusFilterChange ?? (() => {})}
             />
           </div>
 
           {!isLoading && hasTransactions ? (
             <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-muted/20 px-4 py-2.5 text-xs text-muted-foreground">
               <span aria-live="polite">
-                {filteredTransactions.length === allTransactions.length
-                  ? `${allTransactions.length} ${
-                      allTransactions.length === 1
-                        ? "transaction"
-                        : "transactions"
-                    }`
-                  : `Showing ${filteredTransactions.length} of ${allTransactions.length} transactions`}
+                {allTransactions.length} ${
+                allTransactions.length === 1
+                  ? "transaction"
+                  : "transactions"
+              }
               </span>
             </div>
           ) : null}
@@ -178,9 +146,9 @@ function AdminTransactionsManagement({
                 </EmptyHeader>
               </Empty>
             </div>
-          ) : hasTransactions && filteredTransactions.length > 0 ? (
-            <TransactionsTable transactions={filteredTransactions} />
-          ) : hasTransactions && hasActiveFilter ? (
+          ) : hasTransactions && allTransactions.length > 0 ? (
+            <TransactionsTable transactions={allTransactions} />
+          ) : hasActiveFilter ? (
             <div className="p-4 sm:p-6">
               <Empty className="border border-dashed border-border/80 bg-muted/20 py-12">
                 <EmptyHeader>
@@ -202,7 +170,7 @@ function AdminTransactionsManagement({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setStatusFilter("all")}
+                    onClick={() => onStatusFilterChange?.("all")}
                     className="rounded-lg"
                   >
                     Clear filter

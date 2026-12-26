@@ -9,6 +9,25 @@ export type TransactionStatus = "VALID" | "FAILED" | "CANCELLED"
 
 export type TransactionStatusFilter = "all" | TransactionStatus
 
+export type AdminTransactionApiDto = {
+  tranId: string
+  buyerName?: string | null
+  buyerEmail?: string | null
+  operatorName?: string | null
+  operatorEmail?: string | null
+  cropName?: string | null
+  amount: number | null
+  cardType?: string | null
+  status: TransactionStatus
+  createdAt?: string | null
+}
+
+export type AdminTransactionsApiResponse = {
+  success: boolean
+  message?: string
+  data: AdminTransactionApiDto[]
+}
+
 export type AdminTransaction = {
   id: string
   /** Human-readable transaction reference shown in the table. */
@@ -31,6 +50,12 @@ export type AdminTransactionsManagementProps = {
   isLoading?: boolean
   /** Human-readable message rendered when loading transactions fails. */
   error?: string | null
+  /** Total valid revenue computed from all returned transactions. */
+  totalValidRevenue?: number | null
+  /** Currently selected status filter. */
+  statusFilter?: TransactionStatusFilter
+  /** Called when the status filter changes. */
+  onStatusFilterChange?: (value: TransactionStatusFilter) => void
 }
 
 export type TransactionStatusFilterProps = {

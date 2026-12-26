@@ -14,10 +14,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import type {
-  AdminBatchesManagementProps,
-  BatchStatusFilter as BatchStatusFilterValue,
-} from "@/lib/types/admin-batches"
+import type { AdminBatchesManagementProps } from "@/lib/types/admin-batches"
 
 import { BatchStatusFilter } from "./batch-status-filter"
 import { BatchesTable } from "./batches-table"
@@ -28,19 +25,13 @@ function AdminBatchesManagement({
   batches = null,
   isLoading = false,
   error = null,
+  statusFilter = "all",
+  onStatusFilterChange,
+  total = null,
+  page = 1,
+  totalPages = null,
 }: AdminBatchesManagementProps) {
-  const [statusFilter, setStatusFilter] =
-    React.useState<BatchStatusFilterValue>("all")
-
-  const allBatches = React.useMemo(() => batches ?? [], [batches])
-
-  const filteredBatches = React.useMemo(() => {
-    if (statusFilter === "all") {
-      return allBatches
-    }
-
-    return allBatches.filter((batch) => batch.status === statusFilter)
-  }, [allBatches, statusFilter])
+  const allBatches = batches ?? []
 
   const hasBatches = allBatches.length > 0
   const hasActiveFilter = statusFilter !== "all"
@@ -84,16 +75,20 @@ function AdminBatchesManagement({
           <div className="border-b border-border/70 p-4">
             <BatchStatusFilter
               statusFilter={statusFilter}
-              onStatusFilterChange={setStatusFilter}
+              onStatusFilterChange={onStatusFilterChange}
             />
           </div>
 
           {!isLoading && hasBatches ? (
             <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-muted/20 px-4 py-2.5 text-xs text-muted-foreground">
               <span aria-live="polite">
-                {filteredBatches.length === allBatches.length
+                {allBatches.length === total
                   ? `${allBatches.length} ${allBatches.length === 1 ? "batch" : "batches"}`
-                  : `Showing ${filteredBatches.length} of ${allBatches.length} batches`}
+                  : `Showing ${allBatches.length} of ${total ?? 0} batches${
+                      totalPages !== null && totalPages > 1
+                        ? ` (page ${page} of ${totalPages})`
+                        : ""
+                    }`}
               </span>
             </div>
           ) : null}
@@ -117,9 +112,9 @@ function AdminBatchesManagement({
                 </EmptyHeader>
               </Empty>
             </div>
-          ) : hasBatches && filteredBatches.length > 0 ? (
-            <BatchesTable batches={filteredBatches} />
-          ) : hasBatches && hasActiveFilter ? (
+          ) : hasBatches && allBatches.length > 0 ? (
+            <BatchesTable batches={allBatches} />
+          ) : !hasBatches && hasActiveFilter ? (
             <div className="p-4 sm:p-6">
               <Empty className="border border-dashed border-border/80 bg-muted/20 py-12">
                 <EmptyHeader>
@@ -141,7 +136,7 @@ function AdminBatchesManagement({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setStatusFilter("all")}
+                    onClick={() => onStatusFilterChange?.("all")}
                     className="rounded-lg"
                   >
                     Clear filter

@@ -86,7 +86,7 @@ function TransactionsTableSkeleton() {
   return (
     <>
       <div className="hidden md:block">
-        <Table className="min-w-[1020px]">
+        <Table className="w-full table-fixed">
           <TableHeader className="bg-muted/30">
             <TableRow className="hover:bg-transparent">
               {[
@@ -111,28 +111,28 @@ function TransactionsTableSkeleton() {
           <TableBody>
             {Array.from({ length: 5 }).map((_, index) => (
               <TableRow key={index} className="hover:bg-transparent">
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <Skeleton className="h-4 w-28 rounded-md" />
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <Skeleton className="h-4 w-24 rounded-md" />
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <Skeleton className="h-4 w-24 rounded-md" />
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <Skeleton className="h-4 w-20 rounded-md" />
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <Skeleton className="h-4 w-20 rounded-md" />
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <Skeleton className="h-4 w-20 rounded-md" />
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <Skeleton className="h-5 w-24 rounded-full" />
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <Skeleton className="h-4 w-24 rounded-md" />
                 </TableCell>
               </TableRow>
@@ -176,33 +176,33 @@ function TransactionsTable({
   return (
     <>
       <div className="hidden md:block">
-        <Table className="min-w-[1020px]">
+        <Table className="w-full table-fixed">
           <TableHeader className="bg-muted/30">
             <TableRow className="hover:bg-transparent">
-              <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Transaction ID
-              </TableHead>
-              <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Buyer
-              </TableHead>
-              <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Operator
-              </TableHead>
-              <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Crop
-              </TableHead>
-              <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Amount (BDT)
-              </TableHead>
-              <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Payment Method
-              </TableHead>
-              <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Status
-              </TableHead>
-              <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Date
-              </TableHead>
+               <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase w-[16%]">
+                 Transaction ID
+               </TableHead>
+               <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase w-[14%]">
+                 Buyer
+               </TableHead>
+               <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase w-[14%]">
+                 Operator
+               </TableHead>
+               <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase w-[12%]">
+                 Crop
+               </TableHead>
+               <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase w-[10%]">
+                 Amount (BDT)
+               </TableHead>
+               <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase w-[12%]">
+                 Payment Method
+               </TableHead>
+               <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase w-[12%]">
+                 Status
+               </TableHead>
+               <TableHead className="h-11 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase w-[10%]">
+                 Date
+               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -211,7 +211,7 @@ function TransactionsTable({
                 key={transaction.id}
                 className="transition-colors hover:bg-primary/[0.03]"
               >
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <span
                     className="block max-w-[180px] truncate font-mono text-xs font-medium text-foreground"
                     title={transaction.transactionId}
@@ -219,7 +219,7 @@ function TransactionsTable({
                     {transaction.transactionId || "—"}
                   </span>
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <span
                     className="block max-w-[180px] truncate text-muted-foreground"
                     title={transaction.buyerName ?? undefined}
@@ -227,7 +227,7 @@ function TransactionsTable({
                     {transaction.buyerName?.trim() || "—"}
                   </span>
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <span
                     className="block max-w-[180px] truncate text-muted-foreground"
                     title={transaction.operatorName ?? undefined}
@@ -235,7 +235,7 @@ function TransactionsTable({
                     {transaction.operatorName?.trim() || "—"}
                   </span>
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <span
                     className="block max-w-[160px] truncate text-muted-foreground"
                     title={transaction.cropName ?? undefined}
@@ -243,17 +243,19 @@ function TransactionsTable({
                     {transaction.cropName?.trim() || "—"}
                   </span>
                 </TableCell>
-                <TableCell className="px-4 py-3 font-medium text-foreground tabular-nums">
-                  {formatAmount(transaction.amount)}
+                <TableCell className="min-w-0 px-4 py-3 font-medium text-foreground tabular-nums">
+                  <span className="block truncate">{formatAmount(transaction.amount)}</span>
                 </TableCell>
-                <TableCell className="px-4 py-3 text-muted-foreground">
-                  {transaction.paymentMethod?.trim() || "—"}
+                <TableCell className="min-w-0 px-4 py-3 text-muted-foreground">
+                  <span className="block truncate" title={transaction.paymentMethod ?? undefined}>
+                    {transaction.paymentMethod?.trim() || "N/A"}
+                  </span>
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="min-w-0 px-4 py-3">
                   <StatusBadge status={transaction.status} />
                 </TableCell>
-                <TableCell className="px-4 py-3 text-muted-foreground tabular-nums">
-                  {formatTransactionDate(transaction.date)}
+                <TableCell className="min-w-0 px-4 py-3 text-muted-foreground tabular-nums">
+                  <span className="block truncate">{formatTransactionDate(transaction.date)}</span>
                 </TableCell>
               </TableRow>
             ))}
@@ -304,7 +306,7 @@ function TransactionsTable({
               <div className="min-w-0">
                 <dt className="text-muted-foreground">Payment Method</dt>
                 <dd className="mt-0.5 truncate font-medium text-foreground">
-                  {transaction.paymentMethod?.trim() || "—"}
+                  {transaction.paymentMethod?.trim() || "N/A"}
                 </dd>
               </div>
               <div className="col-span-2 min-w-0">

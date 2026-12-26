@@ -9,6 +9,9 @@ export type ApiQueryParams = Record<string, ApiQueryValue>
 export type ApiRequestOptions = Omit<RequestInit, "body" | "headers"> & {
   query?: ApiQueryParams
   json?: unknown
+  /** Raw multipart form data body. When set, `json` is ignored and the
+   * browser generates the multipart boundary automatically. */
+  formData?: FormData
   headers?: HeadersInit
   /**
    * Attach the Better Auth JWT as a Bearer token on browser requests.

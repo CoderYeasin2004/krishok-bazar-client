@@ -60,7 +60,7 @@ async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {}
 ): Promise<T> {
-  const { query, json, headers, auth = true, ...init } = options
+  const { query, json, formData, headers, auth = true, ...init } = options
   const url = buildUrl(path, query)
   const requestHeaders = new Headers(headers)
 
@@ -89,7 +89,7 @@ async function apiRequest<T>(
       return await fetch(url, {
         ...init,
         headers: new Headers(requestHeaders),
-        body: json !== undefined ? JSON.stringify(json) : undefined,
+        body: formData ?? (json !== undefined ? JSON.stringify(json) : undefined),
         credentials: init.credentials ?? "include",
         cache: init.cache ?? "no-store",
       })

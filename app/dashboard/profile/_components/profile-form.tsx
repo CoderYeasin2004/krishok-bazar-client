@@ -4,14 +4,15 @@ import * as React from "react"
 import {
   AtSign,
   ImagePlus,
-  Info,
   Lock,
   MapPin,
   Phone,
   RotateCcw,
   Save,
   Sprout,
+  Upload,
   UserRound,
+  X,
 } from "lucide-react"
 import { motion } from "motion/react"
 
@@ -36,8 +37,10 @@ import {
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { toast } from "@/components/ui/toast"
+import { authClient } from "@/lib/auth-client"
 import type { AuthRole } from "@/lib/auth-client"
 import type { TranslationKey } from "@/lib/i18n"
+import { updateProfile } from "@/lib/api/profile"
 import type {
   ProfileField,
   ProfileFormErrors,
@@ -49,6 +52,9 @@ import type {
 import { profileDistricts } from "./profile-options"
 
 const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
+
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
 
 const roleLabelKeys: Record<AuthRole, TranslationKey> = {
   user: "auth.role.user",
@@ -67,13 +73,7 @@ const readOnlyInputClass =
 
 type ProfileFormFieldId = ProfileField | "email" | "role"
 
-const fieldOrder: ProfileField[] = [
-  "name",
-  "phone",
-  "district",
-  "farmName",
-  "photoUrl",
-]
+const fieldOrder: ProfileField[] = ["name", "address", "phone", "district", "farmName"]
 
 function getString(value: unknown) {
   return typeof value === "string" ? value : ""
@@ -92,24 +92,10 @@ function getFarmName(user: ProfileSessionUser) {
 function getInitialValues(user: ProfileSessionUser): ProfileFormValues {
   return {
     name: getString(user.name).trim(),
-    photoUrl: getString(user.image).trim(),
+    address: getString(user.address).trim(),
     phone: getString(user.phone).trim(),
     district: getString(user.district).trim(),
     farmName: getFarmName(user),
-  }
-}
-
-function isValidPhotoUrl(value: string) {
-  if (!value) {
-    return true
-  }
-
-  try {
-    const url = new URL(value)
-
-    return url.protocol === "http:" || url.protocol === "https:"
-  } catch {
-    return false
   }
 }
 
@@ -119,14 +105,38 @@ function isValidBangladeshiPhone(value: string) {
   return /^(?:\+?880|0)1[3-9]\d{8}$/.test(normalized)
 }
 
+function validateImageFile(file: File) {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    return "Only JPG, PNG, WebP, or GIF images are allowed."
+  }
+
+  if (file.size > MAX_IMAGE_SIZE_BYTES) {
+    return "Image size must be 5 MB or less."
+  }
+
+  return null
+}
+
 function ProfileForm({ user, role }: ProfileFormProps) {
   const { t } = useTranslation()
   const idPrefix = React.useId()
+  const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   const initialValues = React.useMemo(() => getInitialValues(user), [user])
   const [values, setValues] =
     React.useState<ProfileFormValues>(initialValues)
   const [errors, setErrors] = React.useState<ProfileFormErrors>({})
+  const [selectedFile, setSelectedFile] = React.useState<File | null>(null)
+  const [imagePreviewUrl, setImagePreviewUrl] = React.useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
+
+  React.useEffect(() => {
+    return () => {
+      if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl)
+      }
+    }
+  }, [imagePreviewUrl])
 
   const getFieldId = React.useCallback(
     (field: ProfileFormFieldId) => `${idPrefix}-${field}`,
@@ -160,11 +170,8 @@ function ProfileForm({ user, role }: ProfileFormProps) {
   const displayName = values.name.trim() || t("nav.account")
   const email = getString(user.email).trim() || "—"
   const roleLabel = t(roleLabelKeys[role])
-  const trimmedPhotoUrl = values.photoUrl.trim()
-  const previewPhotoUrl = isValidPhotoUrl(trimmedPhotoUrl)
-    ? trimmedPhotoUrl || null
-    : null
   const isOperator = role === "operator"
+  const previewPhotoUrl = imagePreviewUrl ?? (getString(user.image).trim() || null)
 
   function updateField(field: ProfileField, value: string) {
     setValues((current) => ({ ...current, [field]: value }))
@@ -173,18 +180,42 @@ function ProfileForm({ user, role }: ProfileFormProps) {
     )
   }
 
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] ?? null
+    setSelectedFile(file)
+
+    if (imagePreviewUrl) {
+      URL.revokeObjectURL(imagePreviewUrl)
+    }
+
+    if (file) {
+      setImagePreviewUrl(URL.createObjectURL(file))
+      setErrors((current) => {
+        if (!current.photoUrl) {
+          return current
+        }
+        const next = { ...current }
+        delete next.photoUrl
+        return next
+      })
+    } else {
+      setImagePreviewUrl(null)
+      setErrors((current) => {
+        if (!current.photoUrl) {
+          return current
+        }
+        const next = { ...current }
+        delete next.photoUrl
+        return next
+      })
+    }
+  }
+
   function validate() {
     const nextErrors: ProfileFormErrors = {}
 
     if (!values.name.trim()) {
       nextErrors.name = t("validation.required.fullName")
-    }
-
-    const photoUrl = values.photoUrl.trim()
-
-    if (photoUrl && !isValidPhotoUrl(photoUrl)) {
-      nextErrors.photoUrl =
-        "Enter a valid image URL starting with http:// or https://."
     }
 
     if (!values.phone.trim()) {
@@ -201,16 +232,38 @@ function ProfileForm({ user, role }: ProfileFormProps) {
       nextErrors.farmName = t("validation.required.farmGroupName")
     }
 
+    if (selectedFile) {
+      const imageError = validateImageFile(selectedFile)
+
+      if (imageError) {
+        nextErrors.photoUrl = imageError
+      }
+    }
+
     return nextErrors
   }
 
   function handleReset() {
     setValues(initialValues)
     setErrors({})
+    setSelectedFile(null)
+
+    if (imagePreviewUrl) {
+      URL.revokeObjectURL(imagePreviewUrl)
+      setImagePreviewUrl(null)
+    }
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ""
+    }
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (isSubmitting) {
+      return
+    }
 
     const nextErrors = validate()
     setErrors(nextErrors)
@@ -222,12 +275,42 @@ function ProfileForm({ user, role }: ProfileFormProps) {
       return
     }
 
-    toast.add({
-      type: "info",
-      title: "Profile changes are not saved",
-      description:
-        "This form is a UI preview and is not connected to account updates yet.",
-    })
+    const formData = new FormData()
+
+    if (selectedFile) {
+      formData.append("profileImage", selectedFile)
+    }
+
+    formData.append("name", values.name.trim())
+    formData.append("phone", values.phone.trim())
+    formData.append("district", values.district.trim())
+    formData.append("address", values.address.trim())
+
+    if (isOperator) {
+      formData.append("farmName", values.farmName.trim())
+    }
+
+    setIsSubmitting(true)
+
+    try {
+      await updateProfile(formData)
+      toast.add({
+        type: "success",
+        title: t("profile.saved"),
+      })
+      await authClient.getSession()
+    } catch (caughtError) {
+      toast.add({
+        type: "error",
+        title: t("toast.error"),
+        description:
+          caughtError instanceof Error
+            ? caughtError.message
+            : t("toast.networkError"),
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -237,22 +320,6 @@ function ProfileForm({ user, role }: ProfileFormProps) {
       transition={{ duration: 0.5, ease: easeOut, delay: 0.08 }}
       className="flex flex-col gap-4"
     >
-      <div className="flex gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4">
-        <Info
-          className="mt-0.5 size-5 shrink-0 text-primary"
-          aria-hidden="true"
-        />
-        <div>
-          <p className="text-sm font-medium text-foreground">
-            Profile changes are not saved yet
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            This form is a UI preview. Editing is available here, but updates
-            are not connected to your account.
-          </p>
-        </div>
-      </div>
-
       <div className="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <Card className="gap-0 rounded-2xl border-0 pt-0 shadow-sm ring-1 shadow-primary/5 ring-border/70 [--card-spacing:0] lg:sticky lg:top-[6.5rem]">
           <div className="relative overflow-hidden border-b border-border/70 p-5 sm:p-6">
@@ -321,6 +388,18 @@ function ProfileForm({ user, role }: ProfileFormProps) {
               </div>
             </div>
 
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted/70 text-muted-foreground">
+                <AtSign className="size-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <dt className="text-xs text-muted-foreground">Address</dt>
+                <dd className="mt-0.5 truncate font-medium text-foreground">
+                  {values.address.trim() || "—"}
+                </dd>
+              </div>
+            </div>
+
             {isOperator ? (
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted/70 text-muted-foreground">
@@ -338,8 +417,8 @@ function ProfileForm({ user, role }: ProfileFormProps) {
 
           <div className="border-t border-border/70 bg-muted/20 px-5 py-4 sm:px-6">
             <p className="text-xs leading-relaxed text-muted-foreground">
-              The avatar preview updates from the Photo URL field. An empty or
-              invalid URL shows the default avatar.
+              Changes are saved to your account. The avatar preview updates when
+              you select a new image.
             </p>
           </div>
         </Card>
@@ -382,10 +461,45 @@ function ProfileForm({ user, role }: ProfileFormProps) {
                     errors.name ? getErrorId("name") : undefined
                   }
                   className={plainInputClass}
+                  disabled={isSubmitting}
                 />
                 {errors.name ? (
                   <FieldError id={getErrorId("name")}>
                     {errors.name}
+                  </FieldError>
+                ) : null}
+              </Field>
+
+              <Field data-invalid={Boolean(errors.address)}>
+                <FieldLabel htmlFor={getFieldId("address")}>
+                  {t("profile.address")}
+                </FieldLabel>
+                <div className="relative">
+                  <MapPin
+                    className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    id={getFieldId("address")}
+                    name="address"
+                    type="text"
+                    autoComplete="street-address"
+                    placeholder={t("forms.placeholders.address")}
+                    value={values.address}
+                    onChange={(event) =>
+                      updateField("address", event.target.value)
+                    }
+                    aria-invalid={Boolean(errors.address)}
+                    aria-describedby={
+                      errors.address ? getErrorId("address") : undefined
+                    }
+                    className={inputClass}
+                    disabled={isSubmitting}
+                  />
+                </div>
+                {errors.address ? (
+                  <FieldError id={getErrorId("address")}>
+                    {errors.address}
                   </FieldError>
                 ) : null}
               </Field>
@@ -418,6 +532,7 @@ function ProfileForm({ user, role }: ProfileFormProps) {
                         : `${getFieldId("phone")}-hint`
                     }
                     className={inputClass}
+                    disabled={isSubmitting}
                   />
                 </div>
                 {errors.phone ? (
@@ -442,6 +557,7 @@ function ProfileForm({ user, role }: ProfileFormProps) {
                   onValueChange={(value) =>
                     updateField("district", value ?? "")
                   }
+                  disabled={isSubmitting}
                 >
                   <SelectTrigger
                     id={getFieldId("district")}
@@ -506,6 +622,7 @@ function ProfileForm({ user, role }: ProfileFormProps) {
                           : `${getFieldId("farmName")}-hint`
                       }
                       className={inputClass}
+                      disabled={isSubmitting}
                     />
                   </div>
                   {errors.farmName ? (
@@ -525,32 +642,53 @@ function ProfileForm({ user, role }: ProfileFormProps) {
                 className="sm:col-span-2"
               >
                 <FieldLabel htmlFor={getFieldId("photoUrl")}>
-                  Photo URL
+                  {t("profile.image")}
                 </FieldLabel>
-                <div className="relative">
-                  <ImagePlus
-                    className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <Input
+                <div className="flex flex-wrap items-center gap-3">
+                  <input
                     id={getFieldId("photoUrl")}
-                    name="photoUrl"
-                    type="url"
-                    inputMode="url"
-                    autoComplete="url"
-                    placeholder="https://example.com/photo.jpg"
-                    value={values.photoUrl}
-                    onChange={(event) =>
-                      updateField("photoUrl", event.target.value)
-                    }
+                    name="profileImage"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={handleFileChange}
+                    ref={fileInputRef}
+                    className="sr-only"
+                    disabled={isSubmitting}
                     aria-invalid={Boolean(errors.photoUrl)}
                     aria-describedby={
                       errors.photoUrl
                         ? getErrorId("photoUrl")
                         : `${getFieldId("photoUrl")}-hint`
                     }
-                    className={inputClass}
                   />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11 rounded-xl"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isSubmitting}
+                  >
+                    <Upload className="size-4" aria-hidden="true" />
+                    {selectedFile ? t("profile.changeImage") : t("profile.selectImage")}
+                  </Button>
+                  {selectedFile ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-11 rounded-xl"
+                      onClick={handleReset}
+                      aria-label={t("profile.removeImage")}
+                      disabled={isSubmitting}
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </Button>
+                  ) : null}
+                  <span className="text-xs text-muted-foreground">
+                    {selectedFile
+                      ? selectedFile.name
+                      : t("profile.imageHint")}
+                  </span>
                 </div>
                 {errors.photoUrl ? (
                   <FieldError id={getErrorId("photoUrl")}>
@@ -558,8 +696,7 @@ function ProfileForm({ user, role }: ProfileFormProps) {
                   </FieldError>
                 ) : (
                   <FieldDescription id={`${getFieldId("photoUrl")}-hint`}>
-                    Optional. Use an http:// or https:// image URL; leave empty
-                    to keep the default avatar.
+                    {t("profile.imageHelp")}
                   </FieldDescription>
                 )}
               </Field>
@@ -613,8 +750,7 @@ function ProfileForm({ user, role }: ProfileFormProps) {
 
             <div className="flex flex-col-reverse gap-3 border-t border-border/70 bg-muted/20 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
-                Submitting validates the form locally. No changes are sent to
-                your account.
+                {t("profile.submitHint")}
               </p>
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
                 <Button
@@ -622,16 +758,18 @@ function ProfileForm({ user, role }: ProfileFormProps) {
                   variant="outline"
                   onClick={handleReset}
                   className="h-10 rounded-xl"
+                  disabled={isSubmitting}
                 >
                   <RotateCcw className="size-4" aria-hidden="true" />
-                  Reset
+                  {t("profile.reset")}
                 </Button>
                 <Button
                   type="submit"
                   className="h-10 rounded-xl shadow-sm shadow-primary/25"
+                  disabled={isSubmitting}
                 >
                   <Save className="size-4" aria-hidden="true" />
-                  {t("profile.saveChanges")}
+                  {isSubmitting ? t("profile.saving") : t("profile.saveChanges")}
                 </Button>
               </div>
             </div>

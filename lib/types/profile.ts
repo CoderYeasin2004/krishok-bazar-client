@@ -23,7 +23,7 @@ export type ProfileSessionUser = {
 
 export type ProfileFormValues = {
   name: string
-  photoUrl: string
+  address: string
   phone: string
   district: string
   farmName: string
@@ -36,4 +36,12 @@ export type ProfileFormErrors = Partial<Record<ProfileField, string>>
 export type ProfileFormProps = {
   user: ProfileSessionUser
   role: AuthRole
+}
+
+export type ProfileApiResponse = {
+  success: boolean
+  message?: string
+  data?: {
+    user?: ProfileSessionUser
+  }
 }

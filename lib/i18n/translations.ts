@@ -315,6 +315,8 @@ const en = {
   "batch.noDescription":
     "No description has been added for this harvest yet.",
   "batch.minOrder": "Minimum order",
+  "batch.deliveryDetails": "Delivery details",
+  "batch.phone": "Phone number",
   "batch.deliveryCharge": "Delivery charge",
   "batch.notSpecified": "Not specified",
   "batch.backToList": "Back to harvest batches",
@@ -336,6 +338,10 @@ const en = {
   "batch.deliveryLater": "Delivery charge will be added later.",
   "batch.preorderUnavailable":
     "Online pre-orders aren't connected yet. Please check back soon.",
+  "batch.orderCreating": "Creating your order…",
+  "batch.paymentInitiating": "Initiating payment…",
+  "batch.paymentRedirecting": "Redirecting to payment gateway…",
+  "batch.verifyingPayment": "Verifying payment status…",
   "batch.notFound.title": "Batch not found",
   "batch.notFound.description":
     "This harvest batch may no longer be available.",
@@ -404,6 +410,21 @@ const en = {
   "toast.registered": "Account created successfully.",
   "toast.loggedOut": "Logged out successfully.",
   "toast.networkError": "Unable to connect. Please try again.",
+  "order.payment.success.title": "Payment successful",
+  "order.payment.success.description":
+    "Your payment has been confirmed. Your order is now being processed.",
+  "order.payment.pending.title": "Payment being processed",
+  "order.payment.pending.description":
+    "Your payment is being verified. Please check back shortly.",
+  "order.payment.failure.title": "Payment failed",
+  "order.payment.failure.description":
+    "Your payment could not be processed. Please try again.",
+  "order.payment.cancel.title": "Payment cancelled",
+  "order.payment.cancel.description":
+    "Your payment was cancelled. No charges were made.",
+  "order.payment.viewOrders": "View my orders",
+  "order.payment.retry": "Try again",
+  "order.payment.statusFailed": "Payment failed",
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -737,9 +758,15 @@ const bn: Record<TranslationKey, string> = {
   "batch.orderSummary": "মূল্যের হিসাব",
   "batch.subtotal": "উপমোট",
   "batch.estimatedTotal": "আনুমানিক মোট",
+  "batch.deliveryDetails": "ডেলিভারি বিবরণ",
+  "batch.phone": "ফোন নম্বর",
   "batch.deliveryLater": "ডেলিভারি চার্জ পরে যোগ হবে।",
   "batch.preorderUnavailable":
     "অনলাইন প্রি-অর্ডার এখনো চালু হয়নি। শীঘ্রই আবার দেখুন।",
+  "batch.orderCreating": "আপনার অর্ডার তৈরি হচ্ছে…",
+  "batch.paymentInitiating": "পেমেন্ট শুরু করা হচ্ছে…",
+  "batch.paymentRedirecting": "পেমেন্ট গেটওয়ে পাঠানো হচ্ছে…",
+  "batch.verifyingPayment": "পেমেন্টের অবস্থা যাচাই করা হচ্ছে…",
   "batch.notFound.title": "ব্যাচ পাওয়া যায়নি",
   "batch.notFound.description":
     "এই ফসলের ব্যাচটি আর উপলব্ধ নাও থাকতে পারে।",
@@ -810,6 +837,21 @@ const bn: Record<TranslationKey, string> = {
   "toast.registered": "অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।",
   "toast.loggedOut": "সফলভাবে লগ আউট করেছেন।",
   "toast.networkError": "সংযোগ করা যাচ্ছে না। আবার চেষ্টা করুন।",
+  "order.payment.success.title": "পেমেন্ট সফল হয়েছে",
+  "order.payment.success.description":
+    "আপনার পেমেন্ট নিশ্চিত করা হয়েছে। আপনার অর্ডার এখন প্রসেস করা হচ্ছে।",
+  "order.payment.pending.title": "পেমেন্ট প্রসেস করা হচ্ছে",
+  "order.payment.pending.description":
+    "আপনার পেমেন্ট যাচাই করা হচ্ছে। শীঘ্রই আবার দেখুন।",
+  "order.payment.failure.title": "পেমেন্ট ব্যর্থ হয়েছে",
+  "order.payment.failure.description":
+    "আপনার পেমেন্ট প্রসেস করা যায়নি। আবার চেষ্টা করুন।",
+  "order.payment.cancel.title": "পেমেন্ট বাতিল করা হয়েছে",
+  "order.payment.cancel.description":
+    "আপনার পেমেন্ট বাতিল করা হয়েছে। কোনো টাকা কাটা হয়নি।",
+  "order.payment.viewOrders": "আমার অর্ডার দেখুন",
+  "order.payment.retry": "আবার চেষ্টা করুন",
+  "order.payment.statusFailed": "পেমেন্ট ব্যর্থ হয়েছে",
 }
 
 export const translations: Record<Language, Record<TranslationKey, string>> = {

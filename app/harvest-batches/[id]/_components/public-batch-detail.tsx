@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Progress } from "@/components/ui/progress"
+import { Spinner } from "@/components/ui/spinner"
+import { createOrder, initiatePayment } from "@/lib/api/order"
 import type { Language, TranslationKey } from "@/lib/i18n"
 import type { PublicBatchDetail } from "@/lib/types/public-batches"
 import { cn } from "@/lib/utils"
@@ -149,7 +151,11 @@ function PublicBatchDetail({ batch }: { batch: PublicBatchDetailData }) {
   const [failedImageUrl, setFailedImageUrl] = React.useState<string | null>(
     null
   )
-  const [showPreorderNotice, setShowPreorderNotice] = React.useState(false)
+  const [orderStep, setOrderStep] = React.useState<"idle" | "creating" | "initiating" | "redirecting">("idle")
+  const [orderError, setOrderError] = React.useState<string | null>(null)
+  const [deliveryPhone, setDeliveryPhone] = React.useState("")
+  const [deliveryDistrict, setDeliveryDistrict] = React.useState("")
+  const [deliveryAddress, setDeliveryAddress] = React.useState("")
 
   const kgUnit = t("common.units.kg")
   const notSpecified = t("batch.notSpecified")
@@ -277,7 +283,6 @@ function PublicBatchDetail({ batch }: { batch: PublicBatchDetailData }) {
     const next = Math.min(Math.max(current + delta, minQuantity), upper)
 
     setQuantityInput(toInputQuantity(next))
-    setShowPreorderNotice(false)
   }
 
   function handleQuantityBlur() {
@@ -295,6 +300,43 @@ function PublicBatchDetail({ batch }: { batch: PublicBatchDetailData }) {
     const clamped = Math.min(Math.max(next, minQuantity), upper)
 
     setQuantityInput(toInputQuantity(clamped))
+  }
+
+  async function handlePreorderSubmit() {
+    if (orderStep !== "idle" || !quantity || !pricePerKg) {
+      return
+    }
+
+    if (!deliveryPhone.trim() || !deliveryDistrict.trim() || !deliveryAddress.trim()) {
+      setOrderError(t("validation.required"))
+      return
+    }
+
+    setOrderError(null)
+
+    try {
+      setOrderStep("creating")
+      const { tranId } = await createOrder({
+        batchId: batch.id,
+        quantityKg: quantity,
+        buyerPhone: deliveryPhone.trim(),
+        deliveryDistrict: deliveryDistrict.trim(),
+        deliveryAddress: deliveryAddress.trim(),
+      })
+
+      setOrderStep("initiating")
+      const { GatewayPageURL } = await initiatePayment({ tranId })
+
+      setOrderStep("redirecting")
+      window.location.href = GatewayPageURL
+    } catch (caughtError) {
+      setOrderStep("idle")
+      setOrderError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : t("toast.error")
+      )
+    }
   }
 
   const decrementDisabled =
@@ -586,7 +628,6 @@ function PublicBatchDetail({ batch }: { batch: PublicBatchDetailData }) {
                     value={quantityInput}
                     onChange={(event) => {
                       setQuantityInput(event.target.value)
-                      setShowPreorderNotice(false)
                     }}
                     onBlur={handleQuantityBlur}
                     disabled={isSoldOut || minOrderExceedsAvailable}
@@ -675,22 +716,91 @@ function PublicBatchDetail({ batch }: { batch: PublicBatchDetailData }) {
                 ) : null}
               </div>
 
+              <div className="mt-5 rounded-2xl border border-border/70 bg-secondary/40 p-4">
+                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  {t("batch.deliveryDetails")}
+                </p>
+
+                <div className="mt-3 space-y-3">
+                  <div>
+                    <Label htmlFor="delivery-phone">{t("batch.phone")}</Label>
+                    <Input
+                      id="delivery-phone"
+                      type="tel"
+                      placeholder={t("forms.placeholders.phone")}
+                      value={deliveryPhone}
+                      onChange={(event) => setDeliveryPhone(event.target.value)}
+                      disabled={orderStep !== "idle"}
+                      aria-invalid={Boolean(orderStep === "idle" && !deliveryPhone.trim())}
+                      className="h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:bg-input/50 dark:bg-input/30"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="delivery-district">{t("profile.district")}</Label>
+                    <Input
+                      id="delivery-district"
+                      type="text"
+                      placeholder={t("forms.placeholders.address")}
+                      value={deliveryDistrict}
+                      onChange={(event) => setDeliveryDistrict(event.target.value)}
+                      disabled={orderStep !== "idle"}
+                      aria-invalid={Boolean(orderStep === "idle" && !deliveryDistrict.trim())}
+                      className="h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:bg-input/50 dark:bg-input/30"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="delivery-address">{t("profile.address")}</Label>
+                    <Input
+                      id="delivery-address"
+                      type="text"
+                      placeholder={t("forms.placeholders.address")}
+                      value={deliveryAddress}
+                      onChange={(event) => setDeliveryAddress(event.target.value)}
+                      disabled={orderStep !== "idle"}
+                      aria-invalid={Boolean(orderStep === "idle" && !deliveryAddress.trim())}
+                      className="h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:bg-input/50 dark:bg-input/30"
+                    />
+                  </div>
+                </div>
+              </div>
+
               <Button
                 type="button"
-                onClick={() => setShowPreorderNotice(true)}
-                disabled={!canPreorder}
+                onClick={handlePreorderSubmit}
+                disabled={!canPreorder || orderStep !== "idle"}
                 className="mt-5 h-12 w-full rounded-full text-sm font-semibold shadow-sm shadow-primary/20"
               >
-                <ShoppingBasket aria-hidden="true" />
-                {isSoldOut ? t("batch.soldOut") : t("harvest.preorder")}
+                {orderStep === "creating" ? (
+                  <>
+                    <Spinner className="size-4" aria-hidden="true" />
+                    {t("batch.orderCreating")}
+                  </>
+                ) : orderStep === "initiating" ? (
+                  <>
+                    <Spinner className="size-4" aria-hidden="true" />
+                    {t("batch.paymentInitiating")}
+                  </>
+                ) : orderStep === "redirecting" ? (
+                  <>
+                    <Spinner className="size-4" aria-hidden="true" />
+                    {t("batch.paymentRedirecting")}
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBasket aria-hidden="true" />
+                    {isSoldOut ? t("batch.soldOut") : t("harvest.preorder")}
+                  </>
+                )}
               </Button>
 
-              {showPreorderNotice ? (
+              {orderError ? (
                 <p
                   role="status"
-                  className="mt-3 rounded-xl border border-primary/15 bg-accent px-3.5 py-2.5 text-center text-xs leading-relaxed text-accent-foreground"
+                  className="mt-3 rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-2.5 text-center text-xs leading-relaxed text-destructive"
                 >
-                  {t("batch.preorderUnavailable")}
+                  {orderError}
                 </p>
               ) : null}
             </section>

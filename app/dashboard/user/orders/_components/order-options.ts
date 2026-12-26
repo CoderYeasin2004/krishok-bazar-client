@@ -9,6 +9,7 @@ const orderStatusOptions: { value: OrderStatus; label: string }[] = [
   { value: "delivered", label: "Delivered" },
   { value: "cancelled", label: "Cancelled" },
   { value: "failed", label: "Failed" },
+  { value: "pending", label: "Pending" },
 ]
 
 const orderStatusLabels = Object.fromEntries(
@@ -21,6 +22,7 @@ const paymentStatusOptions: { value: PaymentStatus; label: string }[] = [
   { value: "paid", label: "Paid" },
   { value: "failed", label: "Failed" },
   { value: "refunded", label: "Refunded" },
+  { value: "refund_pending", label: "Refund Pending" },
 ]
 
 const paymentStatusLabels = Object.fromEntries(

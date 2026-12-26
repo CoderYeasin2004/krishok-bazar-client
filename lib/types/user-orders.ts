@@ -11,6 +11,7 @@ export type OrderStatus =
   | "delivered"
   | "cancelled"
   | "failed"
+  | "pending"
 
 export type OrderStatusFilter = "all" | OrderStatus
 
@@ -20,9 +21,11 @@ export type PaymentStatus =
   | "paid"
   | "failed"
   | "refunded"
+  | "refund_pending"
 
 export type UserOrder = {
   id: string
+  tranId: string
   batchTitle?: string | null
   batchImageUrl?: string | null
   farmName?: string | null

@@ -19,10 +19,29 @@ export type PublicBatch = {
   harvestDate: string | null
 }
 
+export type PublicBatchSort = "price-asc" | "price-desc" | "date-asc"
+
+export type PublicBatchesQuery = {
+  search?: string
+  category?: string
+  district?: string
+  sort?: PublicBatchSort
+  page?: number
+  limit?: number
+}
+
+export type PublicBatchesResult = {
+  batches: PublicBatch[]
+  total: number
+  page: number
+  totalPages: number
+}
+
 /** Raw batch shape returned by `GET /api/v1/batches/public`. */
 export type PublicBatchApiDto = {
   _id?: string | null
   id?: string | null
+  title?: string | null
   imageUrl?: string | null
   cropName?: string | null
   category?: string | null
@@ -41,10 +60,17 @@ export type PublicBatchDetail = PublicBatch & {
   deliveryCharge: number | null
 }
 
+export type PublicBatchesApiDataDto = {
+  batches: PublicBatchApiDto[]
+  total: number
+  page: number
+  totalPages: number
+}
+
 export type PublicBatchesApiResponse = {
   success: boolean
   message?: string
-  data: PublicBatchApiDto[]
+  data: PublicBatchesApiDataDto
 }
 
 /** Raw batch detail shape returned by `GET /api/v1/batches/public/:id`. */

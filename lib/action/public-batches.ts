@@ -8,6 +8,8 @@ import type {
   PublicBatchApiDto,
   PublicBatchDetail,
   PublicBatchDetailApiDto,
+  PublicBatchesQuery,
+  PublicBatchesResult,
 } from "@/lib/types/public-batches"
 
 function toFiniteNumberOrNull(value: unknown) {
@@ -28,7 +30,7 @@ function mapPublicBatch(dto: PublicBatchApiDto): PublicBatch {
   return {
     id: String(dto._id ?? dto.id ?? "").trim(),
     imageUrl: toNullableString(dto.imageUrl),
-    cropName: dto.cropName?.trim() ?? "",
+    cropName: dto.cropName?.trim() || dto.title?.trim() || "",
     category: dto.category?.trim() ?? "",
     district: toNullableString(dto.district),
     operatorName: toNullableString(dto.operatorName),
@@ -61,14 +63,26 @@ function mapPublicBatchDetail(
   }
 }
 
-async function getPublicBatches(): Promise<PublicBatch[]> {
-  const response = await fetchPublicBatches()
+async function getPublicBatches(
+  query: PublicBatchesQuery = {}
+): Promise<PublicBatchesResult> {
+  const response = await fetchPublicBatches(query)
+  const data = response?.data
 
-  if (!response?.success || !Array.isArray(response.data)) {
+  if (!response?.success || !data || !Array.isArray(data.batches)) {
     throw new Error(response?.message || "Failed to fetch harvest batches.")
   }
 
-  return response.data.map(mapPublicBatch)
+  const total = toFiniteNumberOrNull(data.total) ?? 0
+  const page = toFiniteNumberOrNull(data.page) ?? 1
+  const totalPages = toFiniteNumberOrNull(data.totalPages) ?? 0
+
+  return {
+    batches: data.batches.map(mapPublicBatch),
+    total,
+    page,
+    totalPages,
+  }
 }
 
 async function getPublicBatchById(

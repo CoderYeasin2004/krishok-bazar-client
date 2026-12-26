@@ -1,3 +1,4 @@
+
 export const languages = ["en", "bn"] as const
 
 export type Language = (typeof languages)[number]
@@ -180,6 +181,14 @@ const en = {
   "states.unauthorized.title": "Access denied",
   "states.unauthorized.description":
     "You do not have permission to view this page.",
+  "states.unauthorized.eyebrow": "RESTRICTED AREA",
+  "states.unauthorized.note":
+    "If you believe this is a mistake, please contact the administrator.",
+  "states.unauthorized.checking": "Checking your account...",
+  "states.unauthorized.dashboard": "Go to My Dashboard",
+  "states.unauthorized.login": "Sign In to Continue",
+  "states.unauthorized.home": "Back to Home",
+  "states.unauthorized.footer": "Fresh harvests, fair prices.",
 
   "common.actions.save": "Save",
   "common.actions.cancel": "Cancel",
@@ -576,6 +585,14 @@ const bn: Record<TranslationKey, string> = {
   "states.unauthorized.title": "প্রবেশাধিকার নেই",
   "states.unauthorized.description":
     "এই পৃষ্ঠাটি দেখার অনুমতি আপনার নেই।",
+  "states.unauthorized.eyebrow": "সীমাবদ্ধ এলাকা",
+  "states.unauthorized.note":
+    "আপনার মনে হলে এটি ভুল হয়েছে, অনুগ্রহ করে অ্যাডমিনিস্ট্রেটরের সাথে যোগাযোগ করুন।",
+  "states.unauthorized.checking": "অ্যাকাউন্ট যাচাই হচ্ছে...",
+  "states.unauthorized.dashboard": "আমার ড্যাশবোর্ডে যান",
+  "states.unauthorized.login": "চালিয়ে যেতে সাইন ইন করুন",
+  "states.unauthorized.home": "হোমে ফিরে যান",
+  "states.unauthorized.footer": "সতেজ ফসল, ন্যায্য দাম।",
 
   "common.actions.save": "সংরক্ষণ করুন",
   "common.actions.cancel": "বাতিল",

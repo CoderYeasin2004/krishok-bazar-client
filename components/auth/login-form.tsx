@@ -18,6 +18,7 @@ import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 import { authClient, getDashboardPath, normalizeRole } from "@/lib/auth-client"
+import { getAuthToken } from "@/lib/auth-token"
 import type { TranslationKey } from "@/lib/i18n"
 
 const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
@@ -72,6 +73,7 @@ function LoginForm() {
       })
     }
 
+    void getAuthToken({ forceRefresh: authStatus === "google" })
     router.replace(getDashboardPath(normalizeRole(session.user.role)))
   }, [isPending, router, session, t])
 
@@ -139,6 +141,7 @@ function LoginForm() {
         return
       }
 
+      await getAuthToken({ forceRefresh: true })
       toast.add({
         type: "success",
         title: t("toast.loggedIn"),

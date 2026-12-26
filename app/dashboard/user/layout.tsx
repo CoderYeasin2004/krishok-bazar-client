@@ -1,3 +1,4 @@
+import { RoleGuard } from "@/components/auth/role-guard"
 import { UserShell } from "./_components/user-shell"
 
 export default function UserDashboardLayout({
@@ -5,5 +6,9 @@ export default function UserDashboardLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  return <UserShell>{children}</UserShell>
+  return (
+    <RoleGuard role="user">
+      <UserShell>{children}</UserShell>
+    </RoleGuard>
+  )
 }

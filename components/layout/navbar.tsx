@@ -61,6 +61,7 @@ import {
   type AuthRole,
   type AuthSessionUser,
 } from "@/lib/auth-client"
+import { clearAuthToken } from "@/lib/auth-token"
 import { languages, type TranslationKey } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -390,6 +391,7 @@ function useLogout(onLoggedOut?: () => void) {
         return
       }
 
+      clearAuthToken()
       toast.add({
         type: "success",
         title: t("toast.loggedOut"),

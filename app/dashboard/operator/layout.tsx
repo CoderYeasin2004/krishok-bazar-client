@@ -1,4 +1,5 @@
 
+import { RoleGuard } from "@/components/auth/role-guard"
 import { OperatorShell } from "./_components/operator-shell"
 
 export default function OperatorDashboardLayout({
@@ -6,5 +7,9 @@ export default function OperatorDashboardLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  return <OperatorShell>{children}</OperatorShell>
+  return (
+    <RoleGuard role="operator">
+      <OperatorShell>{children}</OperatorShell>
+    </RoleGuard>
+  )
 }

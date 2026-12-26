@@ -1,3 +1,4 @@
+import { clearAuthToken, getAuthToken } from "@/lib/auth-token"
 import type {
   ApiErrorBody,
   ApiRequestOptions,
@@ -59,7 +60,8 @@ async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {}
 ): Promise<T> {
-  const { query, json, headers, ...init } = options
+  const { query, json, headers, auth = true, ...init } = options
+  const url = buildUrl(path, query)
   const requestHeaders = new Headers(headers)
 
   if (!requestHeaders.has("Accept")) {
@@ -70,21 +72,45 @@ async function apiRequest<T>(
     requestHeaders.set("Content-Type", "application/json")
   }
 
-  let response: Response
+  const hasExplicitAuth = requestHeaders.has("Authorization")
+  let attachedToken: string | null = null
 
-  try {
-    response = await fetch(buildUrl(path, query), {
-      ...init,
-      headers: requestHeaders,
-      body: json !== undefined ? JSON.stringify(json) : undefined,
-      credentials: init.credentials ?? "include",
-      cache: init.cache ?? "no-store",
-    })
-  } catch {
-    throw new ApiError(
-      "Unable to reach the server. Please check your connection and try again.",
-      0
-    )
+  if (auth && !hasExplicitAuth) {
+    const token = await getAuthToken()
+
+    if (token) {
+      requestHeaders.set("Authorization", `Bearer ${token}`)
+      attachedToken = token
+    }
+  }
+
+  const send = async () => {
+    try {
+      return await fetch(url, {
+        ...init,
+        headers: new Headers(requestHeaders),
+        body: json !== undefined ? JSON.stringify(json) : undefined,
+        credentials: init.credentials ?? "include",
+        cache: init.cache ?? "no-store",
+      })
+    } catch {
+      throw new ApiError(
+        "Unable to reach the server. Please check your connection and try again.",
+        0
+      )
+    }
+  }
+
+  let response = await send()
+
+  if (response.status === 401 && auth && !hasExplicitAuth) {
+    clearAuthToken()
+    const refreshedToken = await getAuthToken({ forceRefresh: true })
+
+    if (refreshedToken && refreshedToken !== attachedToken) {
+      requestHeaders.set("Authorization", `Bearer ${refreshedToken}`)
+      response = await send()
+    }
   }
 
   let payload: unknown = null

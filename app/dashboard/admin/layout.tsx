@@ -1,3 +1,4 @@
+import { RoleGuard } from "@/components/auth/role-guard"
 import { AdminShell } from "./_components/admin-shell"
 
 export default function AdminDashboardLayout({
@@ -5,5 +6,9 @@ export default function AdminDashboardLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  return <AdminShell>{children}</AdminShell>
+  return (
+    <RoleGuard role="admin">
+      <AdminShell>{children}</AdminShell>
+    </RoleGuard>
+  )
 }

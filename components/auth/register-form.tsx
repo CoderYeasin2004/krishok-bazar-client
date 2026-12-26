@@ -42,6 +42,7 @@ import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 import { authClient, getDashboardPath, normalizeRole } from "@/lib/auth-client"
+import { getAuthToken } from "@/lib/auth-token"
 import type { TranslationKey } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -222,6 +223,7 @@ function RegisterForm() {
       return
     }
 
+    void getAuthToken()
     router.replace(getDashboardPath(normalizeRole(session.user.role)))
   }, [router, session])
 
@@ -331,6 +333,7 @@ function RegisterForm() {
         return
       }
 
+      await getAuthToken({ forceRefresh: true })
       toast.add({
         type: "success",
         title: t("toast.registered"),

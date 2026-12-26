@@ -10,6 +10,11 @@ export type ApiRequestOptions = Omit<RequestInit, "body" | "headers"> & {
   query?: ApiQueryParams
   json?: unknown
   headers?: HeadersInit
+  /**
+   * Attach the Better Auth JWT as a Bearer token on browser requests.
+   * Defaults to true; set to false for public endpoints.
+   */
+  auth?: boolean
 }
 
 export type ApiErrorBody = {

@@ -2,6 +2,8 @@
 import { createAuthClient } from "better-auth/react"
 import { inferAdditionalFields } from "better-auth/client/plugins"
 
+import { getAuthBaseURL } from "@/lib/auth-token"
+
 const authRoles = ["user", "operator", "admin"] as const
 
 type AuthRole = (typeof authRoles)[number]
@@ -19,13 +21,8 @@ type AuthSessionUser = {
   isVerified?: boolean | null
 }
 
-const authBaseURL =
-  process.env.NEXT_PUBLIC_BETTER_AUTH_URL ??
-  process.env.NEXT_PUBLIC_API_URL ??
-  "http://localhost:5000"
-
 const authClient = createAuthClient({
-  baseURL: authBaseURL,
+  baseURL: getAuthBaseURL(),
   plugins: [
     inferAdditionalFields({
       user: {

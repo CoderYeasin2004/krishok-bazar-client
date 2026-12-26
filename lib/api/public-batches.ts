@@ -10,6 +10,7 @@ const PUBLIC_BATCHES_PATH = "/api/v1/batches/public"
 function fetchPublicBatches(query: PublicBatchesQuery = {}) {
   return apiRequest<PublicBatchesApiResponse>(PUBLIC_BATCHES_PATH, {
     method: "GET",
+    auth: false,
     query: {
       search: query.search,
       category: query.category,
@@ -26,6 +27,7 @@ function fetchPublicBatchById(id: string) {
     `${PUBLIC_BATCHES_PATH}/${encodeURIComponent(id)}`,
     {
       method: "GET",
+      auth: false,
     }
   )
 }

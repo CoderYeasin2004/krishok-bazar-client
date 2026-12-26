@@ -3,7 +3,6 @@
 import * as React from "react"
 import {
   AtSign,
-  ImagePlus,
   Lock,
   MapPin,
   Phone,
@@ -71,7 +70,7 @@ const plainInputClass =
 const readOnlyInputClass =
   "h-11 cursor-default rounded-xl border-border/70 bg-muted/40 pr-3.5 pl-10 text-muted-foreground shadow-none focus-visible:border-border focus-visible:ring-0 dark:bg-muted/30"
 
-type ProfileFormFieldId = ProfileField | "email" | "role"
+type ProfileFormFieldId = ProfileField | "email" | "role" | "photoUrl"
 
 const fieldOrder: ProfileField[] = ["name", "address", "phone", "district", "farmName"]
 
@@ -128,6 +127,7 @@ function ProfileForm({ user, role }: ProfileFormProps) {
   const [errors, setErrors] = React.useState<ProfileFormErrors>({})
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null)
   const [imagePreviewUrl, setImagePreviewUrl] = React.useState<string | null>(null)
+  const [imageError, setImageError] = React.useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
   React.useEffect(() => {
@@ -144,7 +144,7 @@ function ProfileForm({ user, role }: ProfileFormProps) {
   )
 
   const getErrorId = React.useCallback(
-    (field: ProfileField) => `${getFieldId(field)}-error`,
+    (field: ProfileField | "photoUrl") => `${getFieldId(field)}-error`,
     [getFieldId]
   )
 
@@ -190,24 +190,10 @@ function ProfileForm({ user, role }: ProfileFormProps) {
 
     if (file) {
       setImagePreviewUrl(URL.createObjectURL(file))
-      setErrors((current) => {
-        if (!current.photoUrl) {
-          return current
-        }
-        const next = { ...current }
-        delete next.photoUrl
-        return next
-      })
+      setImageError(validateImageFile(file))
     } else {
       setImagePreviewUrl(null)
-      setErrors((current) => {
-        if (!current.photoUrl) {
-          return current
-        }
-        const next = { ...current }
-        delete next.photoUrl
-        return next
-      })
+      setImageError(null)
     }
   }
 
@@ -232,15 +218,13 @@ function ProfileForm({ user, role }: ProfileFormProps) {
       nextErrors.farmName = t("validation.required.farmGroupName")
     }
 
-    if (selectedFile) {
-      const imageError = validateImageFile(selectedFile)
+    let nextImageError: string | null = null
 
-      if (imageError) {
-        nextErrors.photoUrl = imageError
-      }
+    if (selectedFile) {
+      nextImageError = validateImageFile(selectedFile)
     }
 
-    return nextErrors
+    return { errors: nextErrors, imageError: nextImageError }
   }
 
   function handleReset() {
@@ -265,13 +249,19 @@ function ProfileForm({ user, role }: ProfileFormProps) {
       return
     }
 
-    const nextErrors = validate()
+    const { errors: nextErrors, imageError: nextImageError } = validate()
     setErrors(nextErrors)
+    setImageError(nextImageError)
 
     const firstInvalid = fieldOrder.find((field) => nextErrors[field])
 
     if (firstInvalid) {
       document.getElementById(getFieldId(firstInvalid))?.focus()
+      return
+    }
+
+    if (nextImageError) {
+      document.getElementById(getFieldId("photoUrl"))?.focus()
       return
     }
 
@@ -638,7 +628,7 @@ function ProfileForm({ user, role }: ProfileFormProps) {
               ) : null}
 
               <Field
-                data-invalid={Boolean(errors.photoUrl)}
+                data-invalid={Boolean(imageError)}
                 className="sm:col-span-2"
               >
                 <FieldLabel htmlFor={getFieldId("photoUrl")}>
@@ -654,9 +644,9 @@ function ProfileForm({ user, role }: ProfileFormProps) {
                     ref={fileInputRef}
                     className="sr-only"
                     disabled={isSubmitting}
-                    aria-invalid={Boolean(errors.photoUrl)}
+                    aria-invalid={Boolean(imageError)}
                     aria-describedby={
-                      errors.photoUrl
+                      imageError
                         ? getErrorId("photoUrl")
                         : `${getFieldId("photoUrl")}-hint`
                     }
@@ -669,7 +659,9 @@ function ProfileForm({ user, role }: ProfileFormProps) {
                     disabled={isSubmitting}
                   >
                     <Upload className="size-4" aria-hidden="true" />
-                    {selectedFile ? t("profile.changeImage") : t("profile.selectImage")}
+                    {selectedFile
+                      ? t("profile.changeImage")
+                      : t("profile.selectImage")}
                   </Button>
                   {selectedFile ? (
                     <Button
@@ -690,9 +682,9 @@ function ProfileForm({ user, role }: ProfileFormProps) {
                       : t("profile.imageHint")}
                   </span>
                 </div>
-                {errors.photoUrl ? (
+                {imageError ? (
                   <FieldError id={getErrorId("photoUrl")}>
-                    {errors.photoUrl}
+                    {imageError}
                   </FieldError>
                 ) : (
                   <FieldDescription id={`${getFieldId("photoUrl")}-hint`}>

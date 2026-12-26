@@ -371,7 +371,16 @@ const en = {
   "profile.upazila": "Upazila",
   "profile.village": "Village",
   "profile.saveChanges": "Save changes",
+  "profile.saving": "Saving...",
   "profile.saved": "Profile updated successfully.",
+  "profile.image": "Profile image",
+  "profile.selectImage": "Select image",
+  "profile.changeImage": "Change image",
+  "profile.removeImage": "Remove image",
+  "profile.imageHint": "JPG, PNG, WebP or GIF, up to 5 MB",
+  "profile.imageHelp": "Choose a new image to update your avatar. The backend uploads it to ImgBB server-side.",
+  "profile.submitHint": "Changes are saved to your account. Avatar updates after a successful upload.",
+  "profile.reset": "Reset",
 
   "forms.placeholders.name": "Enter your full name",
   "forms.placeholders.email": "Enter your email",
@@ -425,6 +434,23 @@ const en = {
   "order.payment.viewOrders": "View my orders",
   "order.payment.retry": "Try again",
   "order.payment.statusFailed": "Payment failed",
+
+  "aiAssistant.title": "Harvest Assistant",
+  "aiAssistant.subtitle": "Ask about crops, harvest batches, ordering, delivery, and payments.",
+  "aiAssistant.welcome":
+    "Hi! I'm your Harvest Assistant. Ask me about available crops, harvest batches, prices, ordering, delivery, or payments, and I'll help you find what you need.",
+  "aiAssistant.placeholder": "Type your question…",
+  "aiAssistant.send": "Send",
+  "aiAssistant.sending": "Sending…",
+  "aiAssistant.emptyTitle": "No messages yet",
+  "aiAssistant.emptyDescription":
+    "Start a conversation with your Harvest Assistant.",
+  "aiAssistant.error": "Failed to get a response. Please try again.",
+  "aiAssistant.retry": "Try again",
+  "aiAssistant.guestTitle": "Sign in to chat",
+  "aiAssistant.guestDescription":
+    "You need to be signed in to use the Harvest Assistant.",
+  "aiAssistant.signIn": "Sign in",
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -797,7 +823,16 @@ const bn: Record<TranslationKey, string> = {
   "profile.upazila": "উপজেলা",
   "profile.village": "গ্রাম",
   "profile.saveChanges": "পরিবর্তন সংরক্ষণ করুন",
+  "profile.saving": "সংরক্ষণ হচ্ছে...",
   "profile.saved": "প্রোফাইল সফলভাবে আপডেট হয়েছে।",
+  "profile.image": "প্রোফাইল ছবি",
+  "profile.selectImage": "ছবি নির্বাচন করুন",
+  "profile.changeImage": "ছবি পরিবর্তন করুন",
+  "profile.removeImage": "ছবি সরিয়ে ফেলুন",
+  "profile.imageHint": "JPG, PNG, WebP বা GIF, ৫ মেগাবাইট পর্যন্ত",
+  "profile.imageHelp": "আবার ছবি বেছে নিয়ে আপনার ছবি আপডেট করুন। ব্যাকএন্ড সার্ভারে ImgBB-তে আপলোড করে।",
+  "profile.submitHint": "পরিবর্তন আপনার অ্যাকাউন্টে সংরক্ষিত হয়। আপলোড সফল হলে ছবি আপডেট হয়।",
+  "profile.reset": "রিসেট",
 
   "forms.placeholders.name": "আপনার পূর্ণ নাম লিখুন",
   "forms.placeholders.email": "আপনার ইমেইল লিখুন",
@@ -852,6 +887,23 @@ const bn: Record<TranslationKey, string> = {
   "order.payment.viewOrders": "আমার অর্ডার দেখুন",
   "order.payment.retry": "আবার চেষ্টা করুন",
   "order.payment.statusFailed": "পেমেন্ট ব্যর্থ হয়েছে",
+
+  "aiAssistant.title": "হারভেস্ট সহায়ক",
+  "aiAssistant.subtitle": "ফসল, কেটে আনা ফসলের batches, অর্ডার, ডেলিভারি এবং পেমেন্ট সম্পর্কে জিজ্ঞাসা করুন।",
+  "aiAssistant.welcome":
+    "হাই! আমি আপনার হারভেস্ট সহায়ক। উপলব্ধ ফসল, কেটে আনার batches, দাম, অর্ডার, ডেলিভারি বা পেমেন্ট সম্পর্কে জিজ্ঞাসা করুন, আমি আপনার জন্য সাহায্য করব।",
+  "aiAssistant.placeholder": "আপনার প্রশ্ন লিখুন…",
+  "aiAssistant.send": "পাঠান",
+  "aiAssistant.sending": "পাঠানো হচ্ছে…",
+  "aiAssistant.emptyTitle": "কোনো বার্তা নেই",
+  "aiAssistant.emptyDescription":
+    "হারভেস্ট সহায়কের সাথে কথা বলা শুরু করুন।",
+  "aiAssistant.error": "উত্তর পাওয়া যায়নি। আবার চেষ্টা করুন।",
+  "aiAssistant.retry": "আবার চেষ্টা করুন",
+  "aiAssistant.guestTitle": "চ্যাট করতে সাইন ইন করুন",
+  "aiAssistant.guestDescription":
+    "হারভেস্ট সহায়ক ব্যবহার করতে আপনার সাইন ইন থাকতে হবে।",
+  "aiAssistant.signIn": "সাইন ইন",
 }
 
 export const translations: Record<Language, Record<TranslationKey, string>> = {

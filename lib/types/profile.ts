@@ -15,6 +15,8 @@ export type ProfileSessionUser = {
   role?: unknown
   phone?: string | null
   district?: string | null
+  /** User address for the profile form. */
+  address?: string | null
   /** Operator farm name from the current session, when available. */
   farmName?: string | null
   /** Legacy fallback for sessions that still expose `farmGroupName`. */

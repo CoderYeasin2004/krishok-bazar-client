@@ -15,9 +15,9 @@ export type AdminOverviewStats = {
 }
 
 export type RevenueDataPoint = {
-  /** Short label for the period, e.g. "Jan" or "2026-01". */
-  period: string
-  /** Total revenue for the period, in BDT. */
+  /** Crop category label, e.g. "Vegetables". */
+  category: string
+  /** Total revenue for the category, in BDT. */
   revenue: number
 }
 

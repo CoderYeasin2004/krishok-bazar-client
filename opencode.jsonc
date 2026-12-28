@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://app.kilo.ai/config.json",
   "mcp": {
@@ -6,5 +7,16 @@
       "url": "https://mcp.motion.dev",
       "enabled": true
     }
+  },
+  "permission": {
+    "read": {
+      "**/.env": "allow",
+      "**/.env.*": "allow"
+    },
+    "edit": {
+      "**/.env": "deny",
+      "**/.env.*": "deny"
+    },
+    "bash": "ask"
   }
 }

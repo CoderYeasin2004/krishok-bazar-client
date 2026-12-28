@@ -197,6 +197,12 @@ function toBatchPayload(values: BatchFormValues): CreateBatchPayload {
     throw new Error("Price per kg must be a positive number.")
   }
 
+  const minOrderKg = Number(values.minOrderKg)
+
+  if (!Number.isFinite(minOrderKg) || minOrderKg <= 0) {
+    throw new Error("Minimum order must be a positive number.")
+  }
+
   const deliveryCharge = Number(values.deliveryCharge)
 
   if (!Number.isFinite(deliveryCharge) || deliveryCharge < 0) {
@@ -218,7 +224,7 @@ function toBatchPayload(values: BatchFormValues): CreateBatchPayload {
     totalKg,
     pricePerKg,
     harvestDate: harvestDate.toISOString(),
-    minOrderKg: MIN_ORDER_KG,
+    minOrderKg,
     deliveryCharge,
   }
 }

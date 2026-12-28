@@ -31,7 +31,7 @@ const initialForm: AddBatchFormData = {
   harvestDate: "",
   totalKg: "",
   pricePerKg: "",
-  minOrderKg: MIN_ORDER_KG,
+  minOrderKg: "",
   deliveryCharge: "",
 }
 
@@ -151,6 +151,7 @@ export function AddBatchForm({
     const totalKg = Number(form.totalKg)
     const pricePerKg = Number(form.pricePerKg)
     const deliveryCharge = Number(form.deliveryCharge)
+    const minOrderKg = Number(form.minOrderKg)
 
     if (!Number.isFinite(totalKg) || totalKg < 10) {
       setSubmitError("Total quantity must be at least 10 KG.")
@@ -159,6 +160,11 @@ export function AddBatchForm({
 
     if (!Number.isFinite(pricePerKg) || pricePerKg <= 0) {
       setSubmitError("Price per kg must be a positive number.")
+      return
+    }
+
+    if (!Number.isFinite(minOrderKg) || minOrderKg <= 0) {
+      setSubmitError("Minimum order must be a positive number.")
       return
     }
 
@@ -185,7 +191,6 @@ export function AddBatchForm({
 
       await onSubmit({
         ...form,
-        minOrderKg: MIN_ORDER_KG,
       })
 
       setForm(initialForm)
@@ -449,14 +454,20 @@ export function AddBatchForm({
             <Field
               label="Minimum Order (KG)"
               required
-              hint="Every buyer must order at least 10 KG."
+              hint="Enter the minimum quantity a buyer must order."
             >
               <div className="relative">
                 <input
                   required
                   type="number"
-                  value={MIN_ORDER_KG}
-                  readOnly
+                  min="1"
+                  step="any"
+                  value={form.minOrderKg}
+                  disabled={isSubmitting}
+                  onChange={(event) =>
+                    updateField("minOrderKg", event.target.value)
+                  }
+                  placeholder="e.g. 10"
                   className={cn(inputClass, "pr-12")}
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">

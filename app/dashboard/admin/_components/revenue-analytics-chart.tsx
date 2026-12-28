@@ -77,7 +77,7 @@ function RevenueAnalyticsChart({
             Revenue Analytics
           </CardTitle>
           <CardDescription>
-            Revenue collected over time, in Bangladeshi Taka.
+            Revenue by crop category, in Bangladeshi Taka.
           </CardDescription>
           <CardAction>
             <Badge variant="secondary" className="font-medium">
@@ -133,7 +133,7 @@ function RevenueAnalyticsChart({
                   className="stroke-border/60"
                 />
                 <XAxis
-                  dataKey="period"
+                  dataKey="category"
                   tickLine={false}
                   axisLine={false}
                   tickMargin={10}

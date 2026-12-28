@@ -10,7 +10,7 @@ export type AdminStatsApiDto = {
   pendingOperators?: number | null
   totalBatches?: number | null
   totalRevenue?: number | null
-  revenue?: { period: string; revenue: number }[] | null
+  revenueByCategory?: { category: string; revenue: number }[] | null
 }
 
 export type AdminStatsApiResponse = {
@@ -38,7 +38,7 @@ async function fetchAdminStats(): Promise<AdminOverviewData> {
       totalBatches: data.totalBatches ?? null,
       totalRevenue: data.totalRevenue ?? null,
     },
-    revenue: data.revenue ?? [],
+    revenue: data.revenueByCategory ?? [],
   }
 }
 

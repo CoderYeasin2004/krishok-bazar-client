@@ -53,21 +53,8 @@ export default function AdminTransactionsPage() {
             })
           )
 
-          let totalValid = 0
-          let validCount = 0
-          for (const transaction of mappedTransactions) {
-            if (
-              transaction.status === "VALID" &&
-              typeof transaction.amount === "number" &&
-              Number.isFinite(transaction.amount)
-            ) {
-              totalValid += transaction.amount
-              validCount += 1
-            }
-          }
-
           setTransactions(mappedTransactions)
-          setTotalValidRevenue(validCount > 0 ? totalValid : null)
+          setTotalValidRevenue(response.summary?.totalValidRevenue ?? null)
           setError(null)
         }
       } catch (caughtError) {

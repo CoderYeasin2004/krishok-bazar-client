@@ -55,7 +55,7 @@ function getInitialValues(batch: OperatorBatch | null): BatchFormValues {
     harvestDate: toDateInputValue(batch.harvestDate),
     totalKg: String(batch.totalKg),
     pricePerKg: String(batch.pricePerKg),
-    minOrderKg: MIN_ORDER_KG,
+    minOrderKg: batch.minOrderKg != null ? String(batch.minOrderKg) : "",
     deliveryCharge: String(batch.deliveryCharge ?? 0),
   }
 }
@@ -154,6 +154,13 @@ function BatchEditDialog({
       return
     }
 
+    const minOrderKg = Number(values.minOrderKg)
+
+    if (!Number.isFinite(minOrderKg) || minOrderKg <= 0) {
+      setError("Minimum order must be a positive number.")
+      return
+    }
+
     const deliveryCharge = Number(values.deliveryCharge)
 
     if (!Number.isFinite(deliveryCharge) || deliveryCharge < 0) {
@@ -175,7 +182,6 @@ function BatchEditDialog({
     try {
       await onSubmit(batch, {
         ...values,
-        minOrderKg: MIN_ORDER_KG,
       })
 
       onOpenChange(false)
@@ -192,8 +198,8 @@ function BatchEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="gap-0 rounded-2xl p-0 sm:max-w-lg">
-        <form onSubmit={handleSubmit} noValidate>
+      <DialogContent className="gap-0 rounded-2xl p-0 sm:max-w-lg max-h-[90dvh] flex flex-col overflow-hidden">
+        <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader className="gap-1.5 border-b p-5 pr-12 sm:p-6 sm:pr-12">
             <DialogTitle className="flex items-center gap-2 text-base font-semibold">
               <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/10">
@@ -207,7 +213,7 @@ function BatchEditDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-5 p-5 sm:p-6">
+          <div className="space-y-5 overflow-y-auto p-5 sm:p-6 min-h-0 flex-1">
             {batch && (
               <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -345,25 +351,27 @@ function BatchEditDialog({
                 />
               </div>
 
-              <div className="space-y-2">
-                <label
-                  htmlFor={`${idPrefix}-minOrderKg`}
-                  className="text-sm font-medium"
-                >
-                  Minimum Order (KG)
-                </label>
-                <input
-                  id={`${idPrefix}-minOrderKg`}
-                  type="number"
-                  value={MIN_ORDER_KG}
-                  readOnly
-                  disabled={isSubmitting}
-                  className={inputClass}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Fixed minimum order: 10 KG.
-                </p>
-              </div>
+            <div className="space-y-2">
+              <label
+                htmlFor={`${idPrefix}-minOrderKg`}
+                className="text-sm font-medium"
+              >
+                Minimum Order (KG)
+              </label>
+              <input
+                id={`${idPrefix}-minOrderKg`}
+                required
+                type="number"
+                min="1"
+                step="any"
+                value={values.minOrderKg}
+                disabled={isSubmitting}
+                onChange={(event) =>
+                  updateField("minOrderKg", event.target.value)
+                }
+                className={inputClass}
+              />
+            </div>
 
               <div className="space-y-2 sm:col-span-2">
                 <label
@@ -424,7 +432,7 @@ function BatchEditDialog({
             )}
           </div>
 
-          <div className="flex flex-col-reverse gap-2 border-t bg-muted/50 p-4 sm:flex-row sm:justify-end sm:p-5">
+          <div className="flex shrink-0 flex-col-reverse gap-2 border-t bg-muted/50 p-4 sm:flex-row sm:justify-end sm:p-5">
             <Button
               type="button"
               variant="outline"

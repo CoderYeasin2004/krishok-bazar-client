@@ -22,10 +22,25 @@ export type AdminTransactionApiDto = {
   createdAt?: string | null
 }
 
+export type AdminTransactionsApiSummary = {
+  totalPayments?: number | null
+  validPayments?: number | null
+  failedPayments?: number | null
+  cancelledPayments?: number | null
+  totalValidRevenue?: number | null
+}
+
 export type AdminTransactionsApiResponse = {
   success: boolean
   message?: string
   data: AdminTransactionApiDto[]
+  meta?: {
+    page?: number | null
+    limit?: number | null
+    total?: number | null
+    totalPages?: number | null
+  } | null
+  summary?: AdminTransactionsApiSummary | null
 }
 
 export type AdminTransaction = {

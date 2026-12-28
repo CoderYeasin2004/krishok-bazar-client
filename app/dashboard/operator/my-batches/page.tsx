@@ -126,9 +126,12 @@ export default function MyBatchesPage() {
   }, [])
 
   React.useEffect(() => {
-    void fetchBatches()
+    const id = window.setTimeout(() => {
+      void fetchBatches()
+    }, 0)
 
     return () => {
+      window.clearTimeout(id)
       requestRef.current += 1
       cropsRequestRef.current += 1
     }

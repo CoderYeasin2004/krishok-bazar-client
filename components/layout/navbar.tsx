@@ -214,7 +214,8 @@ function ThemeToggle({ className }: { className?: string }) {
   const iconDirection = isDark ? 1 : -1
 
   React.useEffect(() => {
-    setMounted(true)
+    const id = window.setTimeout(() => setMounted(true), 0)
+    return () => window.clearTimeout(id)
   }, [])
 
   return (

@@ -46,9 +46,12 @@ export default function OperatorDashboardPage() {
   }, [fetchStats])
 
   React.useEffect(() => {
-    void fetchStats()
+    const id = window.setTimeout(() => {
+      void fetchStats()
+    }, 0)
 
     return () => {
+      window.clearTimeout(id)
       requestRef.current += 1
     }
   }, [fetchStats])

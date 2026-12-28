@@ -436,10 +436,13 @@ function OperatorBatchDetails({ batchId }: OperatorBatchDetailsProps) {
   }, [])
 
   React.useEffect(() => {
-    void loadBatch()
-    void loadOrders()
+    const id = window.setTimeout(() => {
+      void loadBatch()
+      void loadOrders()
+    }, 0)
 
     return () => {
+      window.clearTimeout(id)
       requestRef.current += 1
       ordersRequestRef.current += 1
       cropsRequestRef.current += 1

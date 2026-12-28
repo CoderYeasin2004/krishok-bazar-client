@@ -30,8 +30,12 @@ function BatchCancelDialog({
       return
     }
 
-    setIsSubmitting(false)
-    setError(null)
+    const id = window.setTimeout(() => {
+      setIsSubmitting(false)
+      setError(null)
+    }, 0)
+
+    return () => window.clearTimeout(id)
   }, [open, batch])
 
   function handleOpenChange(nextOpen: boolean) {

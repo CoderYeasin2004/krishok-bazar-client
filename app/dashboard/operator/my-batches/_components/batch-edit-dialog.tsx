@@ -83,9 +83,13 @@ function BatchEditDialog({
       return
     }
 
-    setValues(getInitialValues(batch))
-    setError(null)
-    setIsSubmitting(false)
+    const id = window.setTimeout(() => {
+      setValues(getInitialValues(batch))
+      setError(null)
+      setIsSubmitting(false)
+    }, 0)
+
+    return () => window.clearTimeout(id)
   }, [open, batch])
 
   const cropOptions = React.useMemo(() => {

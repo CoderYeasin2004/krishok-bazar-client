@@ -51,9 +51,12 @@ export default function AddBatchPage() {
   }, [])
 
   React.useEffect(() => {
-    void loadCrops()
+    const id = window.setTimeout(() => {
+      void loadCrops()
+    }, 0)
 
     return () => {
+      window.clearTimeout(id)
       requestRef.current += 1
     }
   }, [loadCrops])

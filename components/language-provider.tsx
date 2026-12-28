@@ -35,11 +35,15 @@ function LanguageProvider({ children }: { children: React.ReactNode }) {
       // Storage may be unavailable in privacy-restricted contexts.
     }
 
-    if (isLanguage(storedLanguage)) {
-      setLanguageState(storedLanguage)
-    }
+    const id = window.setTimeout(() => {
+      if (isLanguage(storedLanguage)) {
+        setLanguageState(storedLanguage)
+      }
 
-    setIsHydrated(true)
+      setIsHydrated(true)
+    }, 0)
+
+    return () => window.clearTimeout(id)
   }, [])
 
   React.useEffect(() => {

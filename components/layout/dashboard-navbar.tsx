@@ -362,6 +362,7 @@ function DashboardProfileMenu({
 
 function DashboardAuthSlot({ className }: { className?: string }) {
   const { t } = useTranslation()
+  const router = useRouter()
   const { data: session, isPending } = authClient.useSession()
 
   if (isPending) {
@@ -384,14 +385,7 @@ function DashboardAuthSlot({ className }: { className?: string }) {
   return (
     <Button
       variant="outline"
-      render={
-        <MotionLink
-          href="/login"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          transition={interactiveTransition}
-        />
-      }
+      onClick={() => router.push("/login")}
       className={cn(
         "h-10 rounded-full border-primary/30 bg-transparent px-4 text-sm font-medium text-primary shadow-none transition-colors duration-200 hover:border-primary/50 hover:bg-accent hover:text-primary dark:border-primary/35 dark:bg-transparent dark:hover:bg-accent",
         className

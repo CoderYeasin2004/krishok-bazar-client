@@ -263,7 +263,7 @@ function PublicBatchCard({ batch }: { batch: PublicBatch }) {
             nativeButton={false}
             variant="outline"
             render={<Link href={detailsHref} />}
-            className="mt-5 h-10 w-full rounded-full border-primary/20 bg-background/80 text-sm font-medium text-primary transition-all duration-200 ease-out hover:border-primary/40 hover:bg-accent hover:text-accent-foreground motion-safe:hover:gap-2.5"
+            className="mt-3 h-10 w-full rounded-full border-primary/20 bg-background/80 text-sm font-medium text-primary transition-all duration-200 ease-out hover:border-primary/40 hover:bg-accent hover:text-accent-foreground motion-safe:hover:gap-2.5"
           >
             {t("common.actions.viewDetails")}
             <ArrowRight className="size-4" aria-hidden="true" />
@@ -273,7 +273,7 @@ function PublicBatchCard({ batch }: { batch: PublicBatch }) {
             type="button"
             variant="outline"
             disabled
-            className="mt-5 h-10 w-full rounded-full border-primary/20 text-sm font-medium"
+            className="mt-3 h-10 w-full rounded-full border-primary/20 text-sm font-medium"
           >
             {t("common.actions.viewDetails")}
           </Button>

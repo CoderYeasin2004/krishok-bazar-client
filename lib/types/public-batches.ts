@@ -19,7 +19,7 @@ export type PublicBatch = {
   harvestDate: string | null
 }
 
-export type PublicBatchSort = "price-asc" | "price-desc" | "date-asc"
+export type PublicBatchSort = "price-asc" | "price-desc" | "date-asc" | "date-desc"
 
 export type PublicBatchesQuery = {
   search?: string

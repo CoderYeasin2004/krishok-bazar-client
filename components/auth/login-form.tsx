@@ -66,15 +66,31 @@ function LoginForm() {
       return
     }
 
-    if (authStatus === "google") {
-      toast.add({
-        type: "success",
-        title: t("toast.loggedIn"),
+    const handleAuthenticated = async () => {
+      const token = await getAuthToken({
+        forceRefresh: authStatus === "google",
       })
+
+      if (!token) {
+        toast.add({
+          type: "error",
+          title: t("toast.error"),
+          description: t("auth.error.login"),
+        })
+        return
+      }
+
+      if (authStatus === "google") {
+        toast.add({
+          type: "success",
+          title: t("toast.loggedIn"),
+        })
+      }
+
+      router.replace(getDashboardPath(normalizeRole(session.user.role)))
     }
 
-    void getAuthToken({ forceRefresh: authStatus === "google" })
-    router.replace(getDashboardPath(normalizeRole(session.user.role)))
+    void handleAuthenticated()
   }, [isPending, router, session, t])
 
   function clearError(field: keyof LoginErrors) {
@@ -141,7 +157,17 @@ function LoginForm() {
         return
       }
 
-      await getAuthToken({ forceRefresh: true })
+      const token = await getAuthToken({ forceRefresh: true })
+
+      if (!token) {
+        toast.add({
+          type: "error",
+          title: t("toast.error"),
+          description: t("auth.error.login"),
+        })
+        return
+      }
+
       toast.add({
         type: "success",
         title: t("toast.loggedIn"),

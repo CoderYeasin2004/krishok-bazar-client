@@ -23,6 +23,7 @@ const publicBatchSortOptions: {
   { value: "price-asc", labelKey: "harvest.sort.priceAsc" },
   { value: "price-desc", labelKey: "harvest.sort.priceDesc" },
   { value: "date-asc", labelKey: "harvest.sort.dateAsc" },
+  { value: "date-desc", labelKey: "harvest.sort.dateDesc" },
 ]
 
 const publicBatchDistricts = profileDistricts

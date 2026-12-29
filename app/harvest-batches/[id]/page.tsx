@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { getPublicBatchById } from "@/lib/action/public-batches"
 import type { PublicBatchDetail as PublicBatchDetailData } from "@/lib/types/public-batches"
 
+import { translate } from "@/lib/i18n/translations"
 import { PublicBatchDetail } from "./_components/public-batch-detail"
 import { PublicBatchDetailError } from "./_components/public-batch-detail-error"
 
@@ -34,7 +35,7 @@ export default async function HarvestBatchDetailsPage({
     error =
       caughtError instanceof Error && caughtError.message.trim()
         ? caughtError.message
-        : "Unable to load harvest batch."
+        : translate("en", "page.harvestBatchDetail.loadError")
   }
 
   if (error) {

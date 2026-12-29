@@ -1,5 +1,6 @@
 import { getPublicBatches } from "@/lib/action/public-batches"
 import type { PublicBatch, PublicBatchesQuery } from "@/lib/types/public-batches"
+import { translate } from "@/lib/i18n/translations"
 
 import { HomeHero } from "@/components/home/home-hero"
 import HomeLatestBatchesSection from "@/components/home/home-latest-batches-section"
@@ -18,7 +19,7 @@ export default async function Page() {
     error =
       caughtError instanceof Error && caughtError.message.trim()
         ? caughtError.message
-        : "Unable to load harvest batches."
+        : translate("en", "page.home.loadError")
   }
 
   return (

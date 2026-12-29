@@ -69,7 +69,7 @@ export default function HomeLatestBatchesSection({
           )}
 
           {hasBatches && (
-            <div className="mt-10 flex justify-center">
+            <div className="mt-10 pb-12 sm:pb-16 lg:pb-20 flex justify-center">
               <Button
                 render={<Link href="/harvest-batches" />}
                 className="h-11 rounded-full px-6 text-sm font-medium shadow-sm"

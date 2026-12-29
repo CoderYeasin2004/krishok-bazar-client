@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslation } from "@/components/language-provider"
 import {
   Layers,
   PackageOpen,
@@ -30,6 +31,7 @@ function OperatorOverview({
   error = null,
   onRetry,
 }: OperatorOverviewProps) {
+  const { t } = useTranslation()
   const stats = data?.stats ?? null
   const isUnverified = data?.isVerified === false
 
@@ -40,25 +42,25 @@ function OperatorOverview({
     format: "count" | "weight" | "currency"
   }[] = [
     {
-      label: "Total Batches",
+      label: t("dashboard.operator.totalBatches"),
       icon: Layers,
       value: stats?.totalBatches ?? null,
       format: "count",
     },
     {
-      label: "Open Batches",
+      label: t("dashboard.operator.openBatches"),
       icon: PackageOpen,
       value: stats?.openBatches ?? null,
       format: "count",
     },
     {
-      label: "Total KG Sold",
+      label: t("dashboard.operator.totalKgSold"),
       icon: Weight,
       value: stats?.totalKgSold ?? null,
       format: "weight",
     },
     {
-      label: "Total Revenue (BDT)",
+      label: t("dashboard.operator.totalRevenue"),
       icon: Wallet,
       value: stats?.totalRevenue ?? null,
       format: "currency",
@@ -75,14 +77,13 @@ function OperatorOverview({
           className="flex flex-col gap-1.5"
         >
           <p className="text-xs font-semibold tracking-[0.18em] text-primary/70 uppercase">
-            Operator Console
+            {t("dashboard.operator.console")}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Overview
+            {t("dashboard.operator.overview")}
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Welcome back. Track your batches, sales and revenue across Krishok
-            Bazar.
+            {t("dashboard.operator.welcomeBack")}
           </p>
         </motion.header>
 
@@ -100,7 +101,7 @@ function OperatorOverview({
                 className="inline-flex h-8 w-fit shrink-0 items-center justify-center gap-1.5 rounded-lg border border-destructive/20 bg-background/60 px-3 text-xs font-medium transition-colors hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destructive"
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" />
-                Try again
+                {t("dashboard.operator.tryAgain")}
               </button>
             ) : null}
           </div>
@@ -119,10 +120,11 @@ function OperatorOverview({
               aria-hidden="true"
             />
             <div className="flex flex-col gap-1">
-              <p className="font-semibold">Account verification pending</p>
+              <p className="font-semibold">
+                {t("dashboard.operator.verificationPending")}
+              </p>
               <p className="text-amber-900/80 dark:text-amber-100/80">
-                Your operator account has not been verified by an admin yet.
-                Admin verification is required before you can create batches.
+                {t("dashboard.operator.verificationMessage")}
               </p>
             </div>
           </motion.div>

@@ -17,6 +17,12 @@ const en = {
   "meta.about.title": "About · Krishok Bazar",
   "meta.about.description":
     "Krishok Bazar connects Bangladeshi farmers directly with buyers — fresh harvests, fair prices and a transparent farm-to-home marketplace.",
+  "meta.harvestBatches.title": "Harvest Batches · Krishok Bazar",
+  "meta.harvestBatches.description":
+    "Browse fresh, seasonal harvest batches directly from local farms.",
+  "meta.harvestBatchDetails.title": "Harvest Batch Details · Krishok Bazar",
+  "meta.harvestBatchDetails.description":
+    "View harvest batch details and pre-order fresh produce directly from local farms.",
   "meta.login.title": "Sign In · Krishok Bazar",
   "meta.login.description":
     "Sign in to your Krishok Bazar account to pre-order fresh harvests from Bangladeshi farms.",
@@ -96,6 +102,7 @@ const en = {
   "home.latestBatches.title": "Latest Harvest Batches",
   "home.latestBatches.subtitle": "Fresh batches ready to pre-order",
   "home.latestBatches.viewAll": "View all batches",
+  "home.latestBatches.loadError": "Unable to load harvest batches.",
   "home.values.heading": "How Krishok Bazar works",
   "home.values.reserved.title": "Reserved before harvest",
   "home.values.reserved.description":
@@ -234,6 +241,8 @@ const en = {
   "auth.phone": "Phone number",
   "auth.district": "District",
   "auth.selectDistrict": "Select your district",
+  "form.district.placeholder": "Search or select a district",
+  "form.district.empty": "No districts found",
   "auth.forgotPassword": "Forgot password?",
   "auth.rememberMe": "Remember me",
   "auth.orContinueWith": "Or continue with",
@@ -366,6 +375,46 @@ const en = {
   "dashboard.farmers": "Farmers",
   "dashboard.reports": "Reports",
   "dashboard.settings": "Settings",
+  "dashboard.user.totalOrders": "Total Orders",
+  "dashboard.user.activeOrders": "Active Orders",
+  "dashboard.user.activeOrdersHint": "Confirmed + dispatched",
+  "dashboard.user.totalKgPurchased": "Total Kg Purchased",
+  "dashboard.user.totalSpent": "Total Spent (BDT)",
+  "dashboard.user.overview": "Overview",
+  "dashboard.user.trackOrders":
+    "Track your orders, purchases and spending across Krishok Bazar.",
+  "dashboard.user.noData": "No data available yet",
+  "dashboard.user.loadError": "Unable to load dashboard data.",
+  "dashboard.operator.totalBatches": "Total Batches",
+  "dashboard.operator.openBatches": "Open Batches",
+  "dashboard.operator.totalKgSold": "Total Kg Sold",
+  "dashboard.operator.totalRevenue": "Total Revenue (BDT)",
+  "dashboard.operator.console": "Operator Console",
+  "dashboard.operator.overview": "Overview",
+  "dashboard.operator.welcomeBack":
+    "Welcome back. Track your batches, sales and revenue across Krishok Bazar.",
+  "dashboard.operator.tryAgain": "Try again",
+  "dashboard.operator.verificationPending": "Account verification pending",
+  "dashboard.operator.verificationMessage":
+    "Your operator account has not been verified by an admin yet. Admin verification is required before you can create batches.",
+  "dashboard.operator.loadError":
+    "Unable to load dashboard statistics.",
+  "dashboard.admin.totalUsers": "Total Users",
+  "dashboard.admin.totalOperators": "Total Operators",
+  "dashboard.admin.totalBatches": "Total Batches",
+  "dashboard.admin.totalRevenue": "Total Revenue",
+  "dashboard.admin.console": "Admin Console",
+  "dashboard.admin.overview": "Overview",
+  "dashboard.admin.monitor":
+    "Monitor users, batches and revenue across Krishok Bazar.",
+  "dashboard.admin.pendingVerification": "1 pending verification",
+  "dashboard.admin.pendingVerifications":
+    "{{count}} pending verifications",
+  "dashboard.admin.loadError": "Unable to load admin dashboard data.",
+  "aiAssistant.checkingAccess": "Checking your access…",
+  "page.home.loadError": "Unable to load harvest batches.",
+  "page.harvestBatches.loadError": "Unable to load harvest batches.",
+  "page.harvestBatchDetail.loadError": "Unable to load harvest batch.",
 
   "profile.title": "Profile",
   "profile.subtitle": "Manage your personal information.",
@@ -467,6 +516,12 @@ const bn: Record<TranslationKey, string> = {
   "meta.about.title": "আমাদের সম্পর্কে · কৃষক বাজার",
   "meta.about.description":
     "কৃষক বাজার বাংলাদেশি চাষিদের সরাসরি ক্রেতাদের সঙ্গে যুক্ত করে — তাজা ফসল, ন্যায্য মূল্য এবং স্বচ্ছ খামার-থেকে-ঘর বাজার।",
+  "meta.harvestBatches.title": "ফসলের ব্যাচ · কৃষক বাজার",
+  "meta.harvestBatches.description":
+    "স্থানীয় খামার থেকে সরাসরি তাজা, মৌসুমি ফসলের প্রি-অর্ডার দিন।",
+  "meta.harvestBatchDetails.title": "ব্যাচের বিবরণ · কৃষক বাজার",
+  "meta.harvestBatchDetails.description":
+    "ফসলের ব্যাচের বিবরণ দেখুন এবং সরাসরি খামার থেকে তাজা ফসল প্রি-অর্ডার করুন।",
   "meta.login.title": "সাইন ইন · কৃষক বাজার",
   "meta.login.description":
     "বাংলাদেশের খামার থেকে তাজা ফসল আগাম অর্ডার করতে আপনার কৃষক বাজার অ্যাকাউন্টে সাইন ইন করুন।",
@@ -690,6 +745,8 @@ const bn: Record<TranslationKey, string> = {
   "auth.phone": "ফোন নম্বর",
   "auth.district": "জেলা",
   "auth.selectDistrict": "আপনার জেলা নির্বাচন করুন",
+  "form.district.placeholder": "একটি জেলা খুঁজুন বা নির্বাচন করুন",
+  "form.district.empty": "কোন জেলা পাওয়া যায়নি",
   "auth.forgotPassword": "পাসওয়ার্ড ভুলে গেছেন?",
   "auth.rememberMe": "আমাকে মনে রাখুন",
   "auth.orContinueWith": "অথবা চালিয়ে যান",
@@ -822,6 +879,47 @@ const bn: Record<TranslationKey, string> = {
   "dashboard.farmers": "চাষি",
   "dashboard.reports": "রিপোর্ট",
   "dashboard.settings": "সেটিংস",
+  "dashboard.user.totalOrders": "মোট অর্ডার",
+  "dashboard.user.activeOrders": "সক্রিয় অর্ডার",
+  "dashboard.user.activeOrdersHint": "নিশ্চিত + প্রেরিত",
+  "dashboard.user.totalKgPurchased": "মোট কেজি কেনা",
+  "dashboard.user.totalSpent": "মোট খরচ (টাকা)",
+  "dashboard.user.overview": "সংক্ষিপ্ত বিবরণ",
+  "dashboard.user.trackOrders":
+    "কৃষক বাজারে আপনার অর্ডার, কেনাকাটা ও খরচ ট্র্যাক করুন।",
+  "dashboard.user.noData": "এখনো কোনো তথ্য নেই",
+  "dashboard.user.loadError": "ড্যাশবোর্ডের তথ্য লোড করা যায়নি।",
+  "dashboard.operator.totalBatches": "মোট ব্যাচ",
+  "dashboard.operator.openBatches": "খোলা ব্যাচ",
+  "dashboard.operator.totalKgSold": "মোট কেজি বিক্রি",
+  "dashboard.operator.totalRevenue": "মোট আয় (টাকা)",
+  "dashboard.operator.console": "অপারেটর কনসোল",
+  "dashboard.operator.overview": "সংক্ষিপ্ত বিবরণ",
+  "dashboard.operator.welcomeBack":
+    "স্বাগতম। কৃষক বাজারে আপনার ব্যাচ, বিক্রি ও আয় ট্র্যাক করুন।",
+  "dashboard.operator.tryAgain": "আবার চেষ্টা করুন",
+  "dashboard.operator.verificationPending": "অ্যাকাউন্ট যাচাই বাকি",
+  "dashboard.operator.verificationMessage":
+    "আপনার অপারেটর অ্যাকাউন্ট এখনো অ্যাডমিন দ্বারা যাচাই হয়নি। ব্যাচ তৈরি করার আগে অ্যাডমিন যাচাই আবশ্যক।",
+  "dashboard.operator.loadError":
+    "ড্যাশবোর্ডের পরিসংখ্যান লোড করা যায়নি।",
+  "dashboard.admin.totalUsers": "মোট ব্যবহারকারী",
+  "dashboard.admin.totalOperators": "মোট অপারেটর",
+  "dashboard.admin.totalBatches": "মোট ব্যাচ",
+  "dashboard.admin.totalRevenue": "মোট আয়",
+  "dashboard.admin.console": "অ্যাডমিন কনসোল",
+  "dashboard.admin.overview": "সংক্ষিপ্ত বিবরণ",
+  "dashboard.admin.monitor":
+    "কৃষক বাজারে ব্যবহারকারী, ব্যাচ ও আয় তদারকি করুন।",
+  "dashboard.admin.pendingVerification": "১টি যাচাই বাকি",
+  "dashboard.admin.pendingVerifications":
+    "{{count}}টি যাচাই বাকি",
+  "dashboard.admin.loadError": "অ্যাডমিন ড্যাশবোর্ডের তথ্য লোড করা যায়নি।",
+  "aiAssistant.checkingAccess": "প্রবেশাধিকার যাচাই হচ্ছে…",
+  "home.latestBatches.loadError": "ফসলের ব্যাচ লোড করা যায়নি।",
+  "page.home.loadError": "ফসলের ব্যাচ লোড করা যায়নি।",
+  "page.harvestBatches.loadError": "ফসলের ব্যাচ লোড করা যায়নি।",
+  "page.harvestBatchDetail.loadError": "ফসলের ব্যাচ লোড করা যায়নি।",
 
   "profile.title": "প্রোফাইল",
   "profile.subtitle": "আপনার ব্যক্তিগত তথ্য পরিচালনা করুন।",

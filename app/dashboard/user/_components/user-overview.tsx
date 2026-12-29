@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslation } from "@/components/language-provider"
 import {
   PackageCheck,
   ShoppingBag,
@@ -27,6 +28,7 @@ function UserOverview({
   isLoading = false,
   error = null,
 }: UserOverviewProps) {
+  const { t } = useTranslation()
   const stats = data?.stats ?? null
 
   const statCards: {
@@ -37,26 +39,26 @@ function UserOverview({
     hint?: string | null
   }[] = [
     {
-      label: "Total Orders",
+      label: t("dashboard.user.totalOrders"),
       icon: ShoppingBag,
       value: stats?.totalOrders ?? null,
       format: "count",
     },
     {
-      label: "Active Orders",
+      label: t("dashboard.user.activeOrders"),
       icon: PackageCheck,
       value: stats?.activeOrders ?? null,
       format: "count",
-      hint: "Confirmed + dispatched",
+      hint: t("dashboard.user.activeOrdersHint"),
     },
     {
-      label: "Total Kg Purchased",
+      label: t("dashboard.user.totalKgPurchased"),
       icon: Weight,
       value: stats?.totalKgPurchased ?? null,
       format: "weight",
     },
     {
-      label: "Total Spent (BDT)",
+      label: t("dashboard.user.totalSpent"),
       icon: Wallet,
       value: stats?.totalSpent ?? null,
       format: "currency",
@@ -73,13 +75,13 @@ function UserOverview({
           className="flex flex-col gap-1.5"
         >
           <p className="text-xs font-semibold tracking-[0.18em] text-primary/70 uppercase">
-            User Dashboard
+            {t("dashboard.user.title")}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Overview
+            {t("dashboard.user.overview")}
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Track your orders, purchases and spending across Krishok Bazar.
+            {t("dashboard.user.trackOrders")}
           </p>
         </motion.header>
 

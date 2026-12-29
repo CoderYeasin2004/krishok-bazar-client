@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "@/components/language-provider"
 
 import { UserOverview } from "./_components/user-overview"
 import { fetchMyOrders } from "@/lib/api/order"
@@ -9,6 +10,7 @@ import type { UserOrder } from "@/lib/types/user-orders"
 import type { UserPayment } from "@/lib/types/user-payments"
 
 export default function UserDashboardPage() {
+  const { t } = useTranslation()
   const [orders, setOrders] = React.useState<UserOrder[] | null>(null)
   const [payments, setPayments] = React.useState<UserPayment[] | null>(null)
   const [isLoading, setIsLoading] = React.useState(true)
@@ -34,7 +36,7 @@ export default function UserDashboardPage() {
           setError(
             caughtError instanceof Error
               ? caughtError.message
-              : "Unable to load dashboard data."
+              : t("dashboard.user.loadError")
           )
           setOrders(null)
           setPayments(null)

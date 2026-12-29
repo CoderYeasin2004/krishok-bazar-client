@@ -16,8 +16,18 @@ import {
   Weight,
 } from "lucide-react"
 
+import { useTranslation } from "@/components/language-provider"
 import { Button } from "@/components/ui/button"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox"
 import { cn } from "@/lib/utils"
+import { BANGLADESH_DISTRICTS } from "@/lib/data/bangladesh-districts"
 import type {
   AddBatchFormData,
   AddBatchFormProps,
@@ -102,6 +112,7 @@ export function AddBatchForm({
   onRetryCrops,
   onSubmit,
 }: AddBatchFormProps) {
+  const { t, language } = useTranslation()
   const [form, setForm] = useState<AddBatchFormData>(initialForm)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -367,18 +378,39 @@ export function AddBatchForm({
           icon={MapPin}
         >
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="District" required>
-              <input
-                required
-                type="text"
+            <Field label={t("auth.district")} required>
+              <Combobox
                 value={form.district}
-                disabled={isSubmitting}
-                onChange={(event) =>
-                  updateField("district", event.target.value)
+                onValueChange={(value) =>
+                  updateField("district", value ?? "")
                 }
-                placeholder="e.g. Narayanganj"
-                className={inputClass}
-              />
+                onInputValueChange={(value) =>
+                  updateField("district", value)
+                }
+              >
+                <ComboboxInput
+                  required
+                  disabled={isSubmitting}
+                  placeholder={t("form.district.placeholder")}
+                  showTrigger
+                  className={inputClass}
+                />
+                <ComboboxContent>
+                  <ComboboxList>
+                    {BANGLADESH_DISTRICTS.map((district) => (
+                      <ComboboxItem
+                        key={district.value}
+                        value={district.value}
+                      >
+                        {language === "bn"
+                          ? district.labelBn
+                          : district.labelEn}
+                      </ComboboxItem>
+                    ))}
+                  </ComboboxList>
+                  <ComboboxEmpty>{t("form.district.empty")}</ComboboxEmpty>
+                </ComboboxContent>
+              </Combobox>
             </Field>
 
             <Field label="Expected Harvest Date" required>

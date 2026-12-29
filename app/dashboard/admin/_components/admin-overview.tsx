@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslation } from "@/components/language-provider"
 import { Layers, Tractor, Users, Wallet, type LucideIcon } from "lucide-react"
 import { motion, type Variants } from "motion/react"
 
@@ -18,14 +19,14 @@ const statsVariants: Variants = {
   },
 }
 
-function pendingOperatorsHint(count: number | null | undefined) {
+function pendingOperatorsHint(count: number | null | undefined, t: (key: any, params?: any) => string) {
   if (count === null || count === undefined) {
     return null
   }
 
   return count === 1
-    ? "1 pending verification"
-    : `${formatCount(count)} pending verifications`
+    ? t("dashboard.admin.pendingVerification")
+    : t("dashboard.admin.pendingVerifications", { count })
 }
 
 function AdminOverview({
@@ -33,6 +34,7 @@ function AdminOverview({
   isLoading = false,
   error = null,
 }: AdminOverviewProps) {
+  const { t } = useTranslation()
   const stats = data?.stats ?? null
   const revenue = data?.revenue ?? null
 
@@ -44,26 +46,26 @@ function AdminOverview({
     hint?: string | null
   }[] = [
     {
-      label: "Total Users",
+      label: t("dashboard.admin.totalUsers"),
       icon: Users,
       value: stats?.totalUsers ?? null,
       format: "count",
     },
     {
-      label: "Total Operators",
+      label: t("dashboard.admin.totalOperators"),
       icon: Tractor,
       value: stats?.totalOperators ?? null,
       format: "count",
-      hint: pendingOperatorsHint(stats?.pendingOperators),
+      hint: pendingOperatorsHint(stats?.pendingOperators, t),
     },
     {
-      label: "Total Batches",
+      label: t("dashboard.admin.totalBatches"),
       icon: Layers,
       value: stats?.totalBatches ?? null,
       format: "count",
     },
     {
-      label: "Total Revenue",
+      label: t("dashboard.admin.totalRevenue"),
       icon: Wallet,
       value: stats?.totalRevenue ?? null,
       format: "currency",
@@ -78,15 +80,15 @@ function AdminOverview({
         transition={{ duration: 0.45, ease: easeOut }}
         className="flex flex-col gap-1.5"
       >
-        <p className="text-xs font-semibold tracking-[0.18em] text-primary/70 uppercase">
-          Admin Console
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Overview
-        </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Monitor users, batches and revenue across Krishok Bazar.
-        </p>
+          <p className="text-xs font-semibold tracking-[0.18em] text-primary/70 uppercase">
+            {t("dashboard.admin.console")}
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            {t("dashboard.admin.overview")}
+          </h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            {t("dashboard.admin.monitor")}
+          </p>
       </motion.header>
 
       {error ? (

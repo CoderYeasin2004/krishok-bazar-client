@@ -36,7 +36,7 @@ function PublicBatchesToolbar({
   page,
   limit,
 }: PublicBatchesToolbarProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const router = useRouter()
   const [searchValue, setSearchValue] = React.useState(query.search ?? "")
   const [isPending, startTransition] = React.useTransition()
@@ -226,8 +226,8 @@ function PublicBatchesToolbar({
         ]
       : publicBatchCategoryOptions
   const districtOptions =
-    query.district && !publicBatchDistricts.includes(query.district)
-      ? [query.district, ...publicBatchDistricts]
+    query.district && !publicBatchDistricts.some((d) => d.value === query.district)
+      ? [{ value: query.district, labelEn: query.district, labelBn: query.district }, ...publicBatchDistricts]
       : publicBatchDistricts
 
   return (
@@ -312,8 +312,8 @@ function PublicBatchesToolbar({
               {t("harvest.filters.allDistricts")}
             </NativeSelectOption>
             {districtOptions.map((district) => (
-              <NativeSelectOption key={district} value={district}>
-                {district}
+              <NativeSelectOption key={district.value} value={district.value}>
+                {language === "bn" ? district.labelBn : district.labelEn}
               </NativeSelectOption>
             ))}
           </NativeSelect>

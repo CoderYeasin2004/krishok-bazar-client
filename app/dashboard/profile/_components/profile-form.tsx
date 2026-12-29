@@ -117,7 +117,7 @@ function validateImageFile(file: File) {
 }
 
 function ProfileForm({ user, role }: ProfileFormProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const idPrefix = React.useId()
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
@@ -150,13 +150,13 @@ function ProfileForm({ user, role }: ProfileFormProps) {
 
   const districtItems = React.useMemo(() => {
     const items = profileDistricts.map((district) => ({
-      value: district,
-      label: district,
+      value: district.value,
+      label: language === "bn" ? district.labelBn : district.labelEn,
     }))
 
     if (
       initialValues.district &&
-      !profileDistricts.includes(initialValues.district)
+      !profileDistricts.some((d) => d.value === initialValues.district)
     ) {
       return [
         { value: initialValues.district, label: initialValues.district },
@@ -165,7 +165,7 @@ function ProfileForm({ user, role }: ProfileFormProps) {
     }
 
     return items
-  }, [initialValues.district])
+  }, [initialValues.district, language])
 
   const displayName = values.name.trim() || t("nav.account")
   const email = getString(user.email).trim() || "—"

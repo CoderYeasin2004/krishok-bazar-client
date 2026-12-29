@@ -11,6 +11,7 @@ import {
   PUBLIC_BATCHES_PAGE_SIZE,
   isPublicBatchSort,
 } from "./_components/public-batches-options"
+import { translate } from "@/lib/i18n/translations"
 import { PublicBatchesPage } from "./_components/public-batches-page"
 
 export const metadata: Metadata = {
@@ -73,7 +74,7 @@ export default async function HarvestBatchesPage({
     error =
       caughtError instanceof Error && caughtError.message.trim()
         ? caughtError.message
-        : "Unable to load harvest batches."
+        : translate("en", "page.harvestBatches.loadError")
   }
 
   return <PublicBatchesPage result={result} query={query} error={error} />

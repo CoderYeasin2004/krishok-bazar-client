@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "@/components/language-provider"
 
 import { getOperatorStats } from "@/lib/action/operator-stats"
 import type { OperatorOverviewData } from "@/lib/types/operator"
@@ -8,6 +9,7 @@ import type { OperatorOverviewData } from "@/lib/types/operator"
 import { OperatorOverview } from "./_components/operator-overview"
 
 export default function OperatorDashboardPage() {
+  const { t } = useTranslation()
   const [data, setData] = React.useState<OperatorOverviewData | null>(null)
   const [isLoading, setIsLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -27,9 +29,9 @@ export default function OperatorDashboardPage() {
       if (requestId === requestRef.current) {
         setData(null)
         setError(
-          caughtError instanceof Error
-            ? caughtError.message
-            : "Unable to load dashboard statistics."
+            caughtError instanceof Error
+              ? caughtError.message
+              : t("dashboard.operator.loadError")
         )
       }
     } finally {

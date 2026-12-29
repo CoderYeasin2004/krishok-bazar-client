@@ -1,6 +1,7 @@
 "use client"
 
 import type { LucideIcon } from "lucide-react"
+import { useTranslation } from "@/components/language-provider"
 import { motion, type Variants } from "motion/react"
 
 import { Card, CardContent } from "@/components/ui/card"
@@ -35,13 +36,19 @@ type UserStatCardProps = {
   isLoading?: boolean
 }
 
-function formatValue(value: number, format: UserStatCardFormat) {
+function formatValue(value: number, format: UserStatCardFormat, language: string) {
+  const locale = language === "bn" ? "bn-BD" : "en-US"
+  const countFormatter = new Intl.NumberFormat(locale)
+  const bdtFormatter = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 0,
+  })
+
   if (format === "currency") {
     return `৳${bdtFormatter.format(value)}`
   }
 
   if (format === "weight") {
-    return `${countFormatter.format(value)} kg`
+    return `${countFormatter.format(value)} ${language === "bn" ? "কেজি" : "kg"}`
   }
 
   return countFormatter.format(value)
@@ -55,8 +62,10 @@ function UserStatCard({
   hint = null,
   isLoading = false,
 }: UserStatCardProps) {
+  const { t, language } = useTranslation()
+
   const hasValue = value !== null
-  const displayValue = hasValue ? formatValue(value, format) : null
+  const displayValue = hasValue ? formatValue(value, format, language) : null
 
   return (
     <motion.div variants={cardVariants} className="h-full">
@@ -99,9 +108,9 @@ function UserStatCard({
                 >
                   —
                 </p>
-                <p className="text-xs font-medium text-muted-foreground/80">
-                  No data available yet
-                </p>
+                 <p className="text-xs font-medium text-muted-foreground/80">
+                   {t("dashboard.user.noData")}
+                 </p>
               </>
             )}
           </div>

@@ -32,7 +32,7 @@ export default function HomeLatestBatchesSection({
     >
       <Reveal>
         <div className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-20 lg:px-8 lg:pt-20 lg:pb-24">
-          <div className="mx-auto max-w-2xl text-center mb-10 sm:mb-12">
+          <div className="mx-auto max-w-2xl text-center mb-6 sm:mb-8">
             <h2
               id="latest-batches-heading"
               className="kb-fade-up text-balance text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-foreground sm:text-4xl lg:text-[2.75rem]"
@@ -54,13 +54,13 @@ export default function HomeLatestBatchesSection({
       ) : (
         <>
           {hasBatches ? (
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-3">
+            <div className="mx-auto mt-8 grid max-w-6xl gap-x-4 gap-y-5 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 lg:px-8">
               {batches.map((batch, index) => (
                 <div
                   key={batch.id || `${batch.cropName}-${index}`}
-                  className="w-full max-w-[390px] mx-auto"
+                  className="w-full max-w-[350px] mx-auto"
                 >
-                  <PublicBatchCard batch={batch} />
+                  <PublicBatchCard batch={batch} compact />
                 </div>
               ))}
             </div>
@@ -71,6 +71,7 @@ export default function HomeLatestBatchesSection({
           {hasBatches && (
             <div className="mt-10 pb-12 sm:pb-16 lg:pb-20 flex justify-center">
               <Button
+                nativeButton={false}
                 render={<Link href="/harvest-batches" />}
                 className="h-11 rounded-full px-6 text-sm font-medium shadow-sm"
               >

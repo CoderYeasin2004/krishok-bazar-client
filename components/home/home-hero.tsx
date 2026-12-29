@@ -94,6 +94,7 @@ export function HomeHero() {
             style={{ animationDelay: "280ms" }}
           >
             <Button
+              nativeButton={false}
               render={<Link href="/harvest-batches" />}
               className="h-11 rounded-full px-6 text-sm font-medium shadow-sm transition-all duration-200 ease-out hover:bg-primary/90 motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]"
             >
@@ -104,6 +105,7 @@ export function HomeHero() {
               />
             </Button>
             <Button
+              nativeButton={false}
               variant="outline"
               render={<Link href="#how-it-works" />}
               className="h-11 rounded-full border-border bg-transparent px-6 text-sm font-medium text-foreground transition-all duration-200 ease-out hover:bg-secondary hover:text-primary motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]"

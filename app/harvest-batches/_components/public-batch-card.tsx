@@ -113,6 +113,7 @@ function PublicBatchCard({
   const categoryLabel = getCategoryLabel(batch.category, t)
   const cropName = batch.cropName || "—"
   const kgUnit = t("common.units.kg")
+  const isSoldOut = batch.availableKg !== null && batch.availableKg <= 0
   const detailsHref = batch.id
     ? `/harvest-batches/${encodeURIComponent(batch.id)}`
     : null
@@ -184,6 +185,18 @@ function PublicBatchCard({
           >
             <Leaf aria-hidden="true" />
             {categoryLabel}
+          </Badge>
+        ) : null}
+
+        {isSoldOut ? (
+          <Badge
+            variant="secondary"
+            className={cn(
+              "absolute border border-destructive/20 bg-background/90 text-destructive shadow-sm backdrop-blur-sm",
+              compact ? "top-3 right-3" : "top-4 right-4"
+            )}
+          >
+            {t("batch.soldOut")}
           </Badge>
         ) : null}
       </div>
